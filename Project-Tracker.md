@@ -8,7 +8,8 @@ Single source of truth for open work. Updated after every push to `main`.
 | **Channel** | <https://www.youtube.com/@ternaklaundrybengkong> |
 | **Latest audit** | [2026-09-16 full audit](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md) |
 | **Audit fixes landed in** | [`df233ca`](https://github.com/Pummelchen/YTLive_Laundry/commit/df233ca) (38 files, +1834/−286) and [`3066ea6`](https://github.com/Pummelchen/YTLive_Laundry/commit/3066ea6) |
-| **Deployed version** | **1.0** = [`fd8698f`](https://github.com/Pummelchen/YTLive_Laundry/commit/fd8698f), tagged `v1.0`, snapshotted in [`backup/1.0/`](https://github.com/Pummelchen/YTLive_Laundry/tree/main/backup/1.0) |
+| **Deployed version** | **1.0** — what `ternak-macbook` runs today. **2.0 is published and ready**; deploying it is T-22. |
+| **Releases** | [`v2.0`](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.0) (latest) and [`v1.0`](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v1.0) — source archives + `.sha256`, see [Releases](#releases) |
 | **Last updated** | 2026-09-16 |
 
 **Legend** — Pri: `P0` release/live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
@@ -19,12 +20,34 @@ Reminder from `AGENTS.md`: the **shipped configuration wins over the docs**; whe
 
 ---
 
+## Releases
+
+Source archives only — nothing is compiled. Built and published by [`release.sh`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/release.sh);
+notes live in `docs/release-notes-vX.Y.md`. To switch versions, unpack the archive over the
+install directory and re-run `./install.sh`; no git history is involved.
+
+| Version | Tag | Commit | Archive | SHA-256 | What it is |
+|---|---|---|---|---|---|
+| **2.0** *(latest)* | [`v2.0`](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.0) | `3ae8157` | `YTLive_Laundry-2.0-source.tar.gz` (784 KB) | `8dd48754b723ddceca57b0238de0f9470d42fcb2317fcd84aceb774e7a3ce613` | The 2026-09-16 audit fixes. **Deploy this.** |
+| **1.0** | [`v1.0`](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v1.0) | `fd8698f` | `YTLive_Laundry-1.0-source.tar.gz` (704 KB) | `0598e068bbc50ce85e51dbd8f1e56595300e53b205cbd46f31ebcb5b16c8a642` | The code that was live on `ternak-macbook` on 2026-09-16. Rollback target; contains the two publisher-killing bugs. |
+
+Both verified by downloading the published asset and running `shasum -a 256 -c`. Neither contains
+`MP3/` (328 MB, byte-identical in git at the same tag) nor `backup/`.
+
+    shasum -a 256 -c YTLive_Laundry-2.0-source.tar.gz.sha256
+    mkdir -p ~/Downloads/YTLive && tar -xzf YTLive_Laundry-2.0-source.tar.gz -C ~/Downloads/YTLive
+
+**Production is not on either release yet** until someone deploys it — see T-22.
+
+---
+
 ## Needs the owner (cannot be done in code)
 
 | ID | Pri | Item | Why it matters | Status |
 |---|---|---|---|---|
 | T-01 | **P0** | Publish the OAuth consent screen to **"In production"** (unverified). Console → APIs & Services → OAuth consent screen → Audience → Publishing status → *Publish app*. Do **not** submit for verification. Then re-run `bin/yt_api.py auth`. | This is the *only* real fix for the 7-day refresh-token expiry. Verification is **not** required — an unverified published app works for its own account behind one click-past warning. Without it a human must re-authorise every 7 days or the channel goes dark at the next rotation. | BLOCKED |
 | T-21 | **P0** | Shop CCTV footage (incl. a 20 s clip **with audio**, `log/combined.flv`) plus camera stills and the shop's LAN/egress IPs are in the **public** git history. Decision 2026-09-16: **accept and document**, do not rewrite history. | Permanent, publicly clonable footage. A history rewrite is the only removal, and it is irreversible — the owner declined it. | ACCEPTED |
+| T-22 | **P0** | **Deploy 2.0 to `ternak-macbook`.** Production still runs 1.0, which contains both publisher-killing bugs. | The releases are published and verified, but nothing pushes to the streamer — deploying is an explicit rsync + `./install.sh`. Until that happens the fixes exist only in git and in the archive. | OPEN |
 | T-02 | P1 | Consider rotating the YouTube stream key. | The key itself was **never** committed (verified), so this is precautionary, not remedial. Only matters if the accepted exposure is judged material. | BLOCKED |
 | T-09 | P1 | Camera/ONVIF is unauthenticated on the LAN (`:8899`, no auth) and WS-Discovery trusts any responder, which can redirect the public video source. | A LAN attacker can reboot or reconfigure the camera, read the stream, or substitute their own video. Needs a VLAN/credentials, not code. | BLOCKED |
 | T-10 | P2 | Full Disk Access is granted to `/bin/zsh`. | TCC keys on the binary, so every script and every postinstall run from zsh inherits full-disk access, for the whole account, and it outlives this project. A signed wrapper would be narrower. | BLOCKED |
@@ -70,6 +93,7 @@ Reminder from `AGENTS.md`: the **shipped configuration wins over the docs**; whe
 | D-15 | `YT_TOKEN_TTL_DAYS` never reached `yt_api.py` at all — `conf/stream.env` is sourced, not exported, and `yt_api_call` did not pass it. Now exported in the example *and* passed explicitly in `lib.sh`. | `lib.sh`, `conf/stream.env.example` |
 | D-16 | `AGENTS.md`'s line counts, `set -u` claim, monitor-`*` behaviour, fresh-clone behaviour and OAuth trap were all stale or wrong. Reconciled with the code, and two new traps added: the API-is-required account and the dead-knobs list. | `AGENTS.md` |
 | D-17 | **Version 1.0 frozen.** The code that was live in production (`fd8698f`) is tagged `v1.0` and snapshotted in `backup/1.0/` — 41 files, everything tracked except `MP3/`, `SHA256SUMS`-verified and **proved byte-identical to the commit** by `git hash-object` against `git rev-parse fd8698f:<path>` (41/41). `backup/1.0/MANIFEST.md` also records the defects that version contains. Not a release: no artifacts, no Release page. | `backup/` |
+| D-18 | **Both releases published.** `v1.0` and `v2.0` now exist as GitHub Releases with a source archive and a `.sha256` beside it, built from the tag by `release.sh` and verified by downloading the published asset and running `shasum -c`. Identity is established: `VERSION` at the root is authoritative and the build fails when it disagrees with the tag. `RELEASE.md` Part 2 states what a release here is and overrides §1.6's `-macos-arm64` naming. | `release.sh`, `VERSION`, `CHANGELOG.md`, `docs/release-notes-v1.0.md`, `docs/release-notes-v2.0.md` |
 
 ---
 
