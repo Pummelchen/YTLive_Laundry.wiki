@@ -10,7 +10,7 @@ If a task is on this page, it is not done.
 | **Repository** | <https://github.com/Pummelchen/YTLive_Laundry> |
 | **Operator's guide** | [Home](Home) |
 | **Latest release** | [2.1](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.1) — see [Updating and rollback](Updating-and-Rollback) |
-| **Running in production** | **1.0** on `ternak-macbook`, until **T-22** is done |
+| **Running in production** | **2.1** on `ternak-macbook`, deployed 2026-09-17 04:00 WIB and verified |
 | **Last updated** | 2026-09-17 |
 
 **Legend** — Pri: `P0` live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
@@ -32,7 +32,6 @@ failure ambiguous, and the streamer is a single machine.
 
 | ID | Pri | Task | Why it matters | Status |
 |---|---|---|---|---|
-| T-22 | **P0** | **Deploy 2.1 to `ternak-macbook`.** The 2.0 attempt on 2026-09-17 fired correctly and rolled back cleanly; the installer was broken, and that is what 2.1 fixes. Use `bin/deploy-release.sh --tag v2.1` **on the machine** — it backs up what `install.sh` writes outside the tree, verifies the result rather than an exit code, and says `PARTIAL ROLLBACK` if it only half restores. | Rollback verified independently at 03:39 on the failed attempt: `JOBS=2`, `RTMP=1`, `TEMPLATE_CHECK=preserved`, channel live. **But that attempt left the machine's `yt-dlp` broken while reporting success** — the installer had repointed it at a stale Python-3.9 build, the monitor went blind, and nothing said so because the stream never stopped. Fixed in 2.1 and the runbook now begins with an environment pre-flight. **Run the pre-flight and read it out before deploying.** Do it in a maintenance window, and expect the deploy itself to interrupt the current broadcast. | OPEN |
 | T-01 | **P0** | Publish the OAuth consent screen to **"In production"** (unverified). Console → APIs & Services → OAuth consent screen → Audience → Publishing status → *Publish app*. Do **not** submit for verification. Then re-run `bin/yt_api.py auth`. | The only real fix for the 7-day refresh-token expiry. Google verification is **not** required: an unverified published app works for its own account behind one click-past warning. Without it a human must re-authorise every 7 days or the channel goes dark at the next rotation. | BLOCKED |
 | T-02 | P1 | Consider rotating the YouTube stream key. | Precautionary. The key itself was **never** committed, so this is not remedial — it only matters if the accepted exposure in the note at the bottom of this page is judged material. | BLOCKED |
 | T-09 | P1 | Camera/ONVIF is unauthenticated on the LAN (`:8899`, no auth), and WS-Discovery trusts any responder. | A host on the LAN can reboot or reconfigure the camera, watch the stream directly, or substitute its own video into the public broadcast. Needs a VLAN or camera credentials — network policy, not code. | BLOCKED |
