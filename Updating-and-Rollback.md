@@ -77,6 +77,26 @@ restore your own broadcast reference over the shipped one:
 cp ~/ytlive-backup/broadcast_template.json conf/
 ```
 
+### If the install is already a git checkout
+
+`ternak-macbook` is one: its tree is a checkout of this repository on `main`. Checking out the tag
+is cleaner than unpacking an archive, because everything that must survive is **untracked** and so
+cannot be touched — `log/`, `conf/stream.env`, `conf/yt_oauth.json`, `conf/golden.jpg`. Only
+`conf/broadcast_template.json` is tracked *and* locally modified, so preserve that one first:
+
+```bash
+cd ~/Downloads/YTLive
+cp conf/broadcast_template.json ~/ytlive-backup/
+git fetch --tags origin
+git checkout v2.0
+cp ~/ytlive-backup/broadcast_template.json conf/
+tests/run.sh && bin/smoke_test.sh
+./install.sh
+```
+
+Then confirm you are actually on the release with `git rev-parse HEAD` (it must match the tagged
+commit), as well as the checks below.
+
 ### Restarting after an update
 
 ```bash
