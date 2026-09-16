@@ -1,41 +1,93 @@
-# YTLive_Laundry Wiki
+# YTLive Laundry — operator's guide
 
-A shop CCTV camera in Bengkong, Batam, streamed 24/7 to YouTube from a Mac. macOS-only
-operational system: zsh scripts plus stdlib-only Python drive ffmpeg from an ONVIF camera into an
-8h03m broadcast rotation, with a second process watching the public stream and repairing it.
+A shop CCTV camera in Bengkong, Batam, streamed 24/7 to YouTube from a Mac, cut every 8h03m so each
+segment is archived as a watchable recording instead of being lost past YouTube's 12-hour limit.
 
-**Live channel:** <https://www.youtube.com/@ternaklaundrybengkong>
+**Live channel:** <https://www.youtube.com/@ternaklaundrybengkong> ·
+**Code:** <https://github.com/Pummelchen/YTLive_Laundry>
 
-## Start here
+This wiki is how you run it. The repository holds the design notes and the full history; the pages
+here are the tasks in front of you.
 
-| Page | What it is |
+---
+
+## Quick start
+
+```bash
+# 1. install (once). The project must live at ~/Downloads/YTLive.
+cd ~/Downloads/YTLive && ./install.sh
+
+# 2. put your stream key in conf/stream.env, then authorise the YouTube API
+bin/yt_api.py auth
+
+# 3. start both jobs, and check
+launchctl load -w ~/Library/LaunchAgents/com.user.cctv-stream.plist
+launchctl load -w ~/Library/LaunchAgents/com.user.cctv-monitor.plist
+bin/status.sh
+```
+
+Both jobs are required. `bin/status.sh` is the single place that answers **"is it healthy"** — run
+it first whenever anything looks wrong.
+
+---
+
+## The guide
+
+| Page | Read it when |
 |---|---|
-| **[Project Tracker](Project-Tracker)** | Open work, owner decisions, and what was just fixed. Updated after every push. |
-| [Full audit, 2026-09-16](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md) | Read-only audit of the whole repository, with evidence and measurements. |
+| **[Getting started](Getting-Started)** | you are installing for the first time, or setting up the credentials |
+| **[Day-to-day](Day-to-Day)** | you want the commands: health, logs, forcing a rotation, changing settings, camera tools |
+| **[How it works](How-It-Works)** | you want to understand the two processes, the 8h03m cut, and what needs the API |
+| **[Troubleshooting](Troubleshooting)** | the channel is dark, the picture is frozen, a rotation was refused, a recording is missing |
+| **[Updating and rollback](Updating-and-Rollback)** | you are deploying a new version or going back to an older one |
+| **[Project tracker](Project-Tracker)** | you want to know what is still open and what still needs a human |
 
-## Repository documentation
+---
 
-The repository documents itself; these are the pages that matter most:
+## Three things that surprise people
 
-| Document | Contents |
-|---|---|
-| [`README.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/README.md) | What it is, how to run it, the rules that cost the most to learn |
-| [`docs/architecture.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/docs/architecture.md) | The two-process design, the filter chain, the watchdogs |
-| [`docs/rotation.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/docs/rotation.md) | The 8h03m rotation, recording verification, the bind-before-ingest invariant |
-| [`docs/youtube.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/docs/youtube.md) | The API, the OAuth token, broadcast configuration, thumbnails |
-| [`docs/operations.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/docs/operations.md) | Day to day: control, the smoke test, disk and logs |
-| [`docs/camera.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/docs/camera.md) | The camera: what it really does, and how it is found |
-| [`AGENTS.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AGENTS.md) | The one instruction file, including the traps |
+**1. The YouTube Data API is not optional.** Every 8h03m the project must **create and bind the next
+broadcast** before ingest starts. YouTube retired automatic broadcast creation in 2020, and it was
+proven here in September 2026: six minutes of clean ingest against a dark channel produces nothing.
+What YouTube *does* do by itself is stop the old broadcast and save the recording. So with a dead
+OAuth credential, the current segment is still saved but no successor can be created — and the
+streamer now **refuses to cut** in that case and stays live, because a dark channel needs a human
+anyway. See [How it works](How-It-Works).
 
-## Three facts that are easy to get wrong
+**2. The 7-day token expiry is a setting, not a limitation.** Google expires the refresh token every
+7 days only while the OAuth consent screen's publishing status is **"Testing"**. Publishing it to
+**"In production" removes that entirely, and Google verification is NOT required** — an unverified
+published app still works for its own account behind one click-past warning. Do not submit for
+verification. See [Getting started](Getting-Started).
 
-1. **The YouTube Data API is required for every rotation.** `prepare_broadcast()` creates and binds
-   the next broadcast on every cut, before any ingest flows. YouTube retired automatic broadcast
-   creation in 2020 and does not create one when ingest arrives at a bare stream key. A dead OAuth
-   token therefore means the channel goes dark at the next rotation — the stream keeps running and
-   the current segment's recording is still saved, but nothing can create its successor.
-2. **The 7-day OAuth expiry is a "Testing" behaviour, and it costs nothing to escape.** Publishing
-   the consent screen to "In production" removes it, and an *unverified* published app works for its
-   own account. Verification is only needed to remove the warning screen for other users. See T-01.
-3. **The shipped configuration wins over the documentation.** When `conf/stream.env.example` and a
-   doc disagree, the config is right. The audit corrected a large amount of drift in September 2026.
+**3. A frozen picture is a camera problem.** The camera and YouTube are separated by a local UDP
+hop, precisely so a camera dropout never tears down the stream. The publisher keeps sending a real
+30 fps stream with the last good frame held over the top. Restarting things will not fix a camera;
+[Troubleshooting](Troubleshooting) tells you what to check.
+
+---
+
+## Before you restart anything
+
+```bash
+tests/run.sh           # 84 checks; no camera, network, ffmpeg or credentials needed
+bin/smoke_test.sh      # exit 0 means it is safe to restart
+```
+
+Both of this project's outages came from editing a path and validating everything except that path.
+`bin/smoke_test.sh` needs `conf/yt_oauth.json`, so it cannot pass on a bare clone — that is expected.
+
+---
+
+## Where things are
+
+    ~/Downloads/YTLive/            the project (must be exactly this path)
+      bin/                         the scripts you run
+      conf/stream.env              your settings and stream key  (gitignored)
+      conf/yt_oauth.json           your OAuth token              (gitignored)
+      conf/broadcast_template.json the enforced broadcast reference
+      conf/playlist.txt            the shuffled music order
+      MP3/                         the music library
+      log/                         runtime state and logs
+      docs/                        design and operations notes
+    ~/Library/Logs/YTLive/         launchd stdout/stderr

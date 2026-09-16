@@ -1,5 +1,11 @@
 - [Home](Home)
-- [Project Tracker](Project-Tracker)
-- [Full audit 2026-09-16](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md)
+- [Getting started](Getting-Started)
+- [Day-to-day](Day-to-Day)
+- [How it works](How-It-Works)
+- [Troubleshooting](Troubleshooting)
+- [Updating and rollback](Updating-and-Rollback)
+- [Project tracker](Project-Tracker)
+- ---
 - [Repository](https://github.com/Pummelchen/YTLive_Laundry)
+- [Releases](https://github.com/Pummelchen/YTLive_Laundry/releases)
 - [Live channel](https://www.youtube.com/@ternaklaundrybengkong)
