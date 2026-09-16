@@ -2,7 +2,7 @@
 
 Open work only. **Closed items are deleted from this page, not archived here** — the record lives
 in the git history (`git log`), in [`CHANGELOG.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/CHANGELOG.md),
-and in [`AUDIT/2026-09-16-full-audit.md`](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md).
+and in the [archived 2026-09-16 audit](https://github.com/Pummelchen/YTLive_Laundry/blob/d603fdcf92dff17bfb7aa770562b04b84e37e71d/AUDIT/2026-09-16-full-audit.md).
 If a task is on this page, it is not done.
 
 | | |
@@ -38,7 +38,7 @@ editing.
 
 | ID | Pri | Task | Evidence | Status |
 |---|---|---|---|---|
-| T-06 | **P1** | The API quota can exceed 10,000 units/day (worst case **10,290**), driven by `ENFORCE_EVERY=1800` re-enforcing a field that will not persist. A `403 quotaExceeded` does not stop anything and can take the channel dark at a rotation. | `AUDIT/2026-09-16-full-audit.md` §5 | OPEN |
+| T-06 | **P1** | The API quota can exceed 10,000 units/day (worst case **10,290**), driven by `ENFORCE_EVERY=1800` re-enforcing a field that will not persist. A `403 quotaExceeded` does not stop anything and can take the channel dark at a rotation. | quantified in the archived audit, §5 | OPEN |
 | T-08 | **P1** | Suspected: a slow publisher restart can trip `enableAutoStop` and fragment the 8 h recording, and `refresh_broadcast_clock` runs only every 300 s, so the rotation loop can hold a stale clock for up to 5 minutes. | `stream.sh` watchdog restart + clock refresh | OPEN |
 | T-19 | P2 | `await_broadcast` runs in a backgrounded subshell that snapshots `$PUBPID`; its `kill -9` can hit a stale or recycled pid if the watchdog restarted the publisher meanwhile — or miss the live one, making the ingest bounce a no-op. Suspected race, not observed. | `stream.sh`, `await_broadcast` | OPEN |
 | T-20 | P2 | The watchdog writes its heartbeat only *after* a check completes, so a single `yt_check.py` run slower than `MONITOR_STALE` (600 s) lets the streamer kill a healthy watchdog — the reverse of the guard's intent. | `stream.sh` `check_monitor` | OPEN |
@@ -57,5 +57,5 @@ editing.
 On 2026-09-16 the owner **accepted**, rather than rewrote, the fact that shop CCTV footage (a 20 s
 clip *with audio*, `log/combined.flv`) and camera stills are in this repository's **public** git
 history, along with the shop's LAN and egress IPs. A history rewrite is the only removal and it is
-irreversible. It is not a task; it is recorded so the decision stays deliberate. Background:
-`AUDIT/2026-09-16-full-audit.md` §3.
+irreversible. It is not a task; it is recorded so the decision stays deliberate. Background: §3 of the
+[archived 2026-09-16 audit](https://github.com/Pummelchen/YTLive_Laundry/blob/d603fdcf92dff17bfb7aa770562b04b84e37e71d/AUDIT/2026-09-16-full-audit.md).

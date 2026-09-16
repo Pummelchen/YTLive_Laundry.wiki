@@ -216,5 +216,5 @@ not been restarted in a long time — it is truncated at every publisher start.
 
 - `docs/known-issues.md` and the [Project Tracker](Project-Tracker) for known, unfixed problems.
 - `log/rotation_history.log` for what the last ten rotations actually did.
-- `AUDIT/2026-09-16-full-audit.md` in the repository for the full list of defects found and fixed,
+- the [2026-09-16 audit](https://github.com/Pummelchen/YTLive_Laundry/blob/d603fdcf92dff17bfb7aa770562b04b84e37e71d/AUDIT/2026-09-16-full-audit.md) for the full list of defects found and fixed,
   with evidence — useful when deciding whether a behaviour is a bug or a design choice.
