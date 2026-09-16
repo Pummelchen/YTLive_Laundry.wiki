@@ -7,7 +7,7 @@ Single source of truth for open work. Updated after every push to `main`.
 | **Repository** | <https://github.com/Pummelchen/YTLive_Laundry> (public) |
 | **Channel** | <https://www.youtube.com/@ternaklaundrybengkong> |
 | **Latest audit** | [2026-09-16 full audit](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md) |
-| **Audit fixes landed in** | [`df233ca`](https://github.com/Pummelchen/YTLive_Laundry/commit/df233ca) — 38 files, +1834/−286 |
+| **Audit fixes landed in** | [`df233ca`](https://github.com/Pummelchen/YTLive_Laundry/commit/df233ca) (38 files, +1834/−286) and [`3066ea6`](https://github.com/Pummelchen/YTLive_Laundry/commit/3066ea6) |
 | **Last updated** | 2026-09-16 |
 
 **Legend** — Pri: `P0` release/live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
