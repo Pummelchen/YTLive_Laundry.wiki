@@ -7,6 +7,7 @@ Single source of truth for open work. Updated after every push to `main`.
 | **Repository** | <https://github.com/Pummelchen/YTLive_Laundry> (public) |
 | **Channel** | <https://www.youtube.com/@ternaklaundrybengkong> |
 | **Latest audit** | [2026-09-16 full audit](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md) |
+| **Audit fixes landed in** | [`df233ca`](https://github.com/Pummelchen/YTLive_Laundry/commit/df233ca) — 38 files, +1834/−286 |
 | **Last updated** | 2026-09-16 |
 
 **Legend** — Pri: `P0` release/live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
@@ -41,7 +42,9 @@ Reminder from `AGENTS.md`: the **shipped configuration wins over the docs**; whe
 | T-15 | P2 | `bin/cam_config.py` indexes `sys.argv` with no arity check; `bin/onvif_probe.py` takes camera credentials on argv (world-readable in `ps`). | `cam_config.py:81,86`; `onvif_probe.py:8-9` | OPEN |
 | T-16 | P3 | `pkill -f` patterns (`ffmpeg.*rtmp`, `zsh.*yt_monitor.sh`) can match an unrelated same-UID process. | `yt_monitor.sh:190`; `stream.sh:82` | OPEN |
 | T-17 | P3 | Duplicated WS-Discovery code in `find_cam.py` and `camscan.py` despite `cam_ip.py` claiming one implementation. | `find_cam.py:7`, `camscan.py:19` | OPEN |
-| T-18 | P3 | No CI. `.github/` does not exist; only GitHub's dynamic CodeQL (Python) runs. The new `tests/` suite is not run by anything automatic. | `AGENTS.md` Gates | OPEN |
+| T-18 | P3 | No CI. `.github/` does not exist; only GitHub's dynamic CodeQL (Python) runs. The new `tests/` suite (84 checks) is not run by anything automatic. | `AGENTS.md` Gates | OPEN |
+| T-19 | P2 | `await_broadcast` runs in a backgrounded subshell that snapshots `$PUBPID`; its `kill -9 "$PUBPID"` can target a stale or recycled pid if the watchdog restarted the publisher in the meantime — and conversely can miss the live one, making the ingest bounce a no-op. Suspected race, not observed. | `stream.sh:555-558` (pre-audit numbering) | OPEN |
+| T-20 | P2 | The monitor writes its heartbeat only *after* a check completes, so a single `yt_check.py` run slower than `MONITOR_STALE` (600 s) lets `check_monitor` kill a healthy watchdog. The reverse of the guard's intent. | `stream.sh:74-86`, `yt_monitor.sh:131` | OPEN |
 
 ---
 
@@ -62,7 +65,9 @@ Reminder from `AGENTS.md`: the **shipped configuration wins over the docs**; whe
 | D-11 | `cam_reboot.py` rebooted the camera merely on import. Everything moved into `main()`. | `cam_reboot.py` |
 | D-12 | `shuffle_playlist.sh` silently ignored a raised `ROTATE_HOURS` (sourced, not exported) and wrote a too-short playlist when `ffprobe` was missing. Now fails loudly. | `shuffle_playlist.sh` |
 | D-13 | No automated test of runtime behaviour existed. Added a credential-free harness: `tests/` with 5 files and **84 checks**. | `tests/` |
-| D-14 | 40+ documentation claims contradicted the code (`CORR_MIN`, `LOG_MAX_BYTES`, `ENC_BITRATE`, `aac_at`, `enableAutoStop`, `MODE="copy"`, `ROTATE_GRACE`, a phantom `--host` flag, a non-existent install bundle, …). All corrected. | `README.md`, `docs/*`, `AGENTS.md`, `.gitignore` |
+| D-14 | 40+ documentation claims contradicted the code (`CORR_MIN`, `LOG_MAX_BYTES`, `ENC_BITRATE`, `aac_at`, `enableAutoStop`, `MODE="copy"`, `ROTATE_GRACE`, a phantom `--host` flag, a non-existent install bundle, …). All corrected, and every doc now explains *why* the old text was wrong so the history is not lost. | `README.md`, `docs/*`, `AGENTS.md`, `.gitignore` |
+| D-15 | `YT_TOKEN_TTL_DAYS` never reached `yt_api.py` at all — `conf/stream.env` is sourced, not exported, and `yt_api_call` did not pass it. Now exported in the example *and* passed explicitly in `lib.sh`. | `lib.sh`, `conf/stream.env.example` |
+| D-16 | `AGENTS.md`'s line counts, `set -u` claim, monitor-`*` behaviour, fresh-clone behaviour and OAuth trap were all stale or wrong. Reconciled with the code, and two new traps added: the API-is-required account and the dead-knobs list. | `AGENTS.md` |
 
 ---
 
