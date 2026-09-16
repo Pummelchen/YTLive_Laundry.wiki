@@ -38,6 +38,7 @@ it first whenever anything looks wrong.
 | **[Getting started](Getting-Started)** | you are installing for the first time, or setting up the credentials |
 | **[Day-to-day](Day-to-Day)** | you want the commands: health, logs, forcing a rotation, changing settings, camera tools |
 | **[How it works](How-It-Works)** | you want to understand the two processes, the 8h03m cut, and what needs the API |
+| **[Lens correction](Lens-Correction)** | you are wondering why the borders curve, or you have just replaced the CCTV Mac |
 | **[Troubleshooting](Troubleshooting)** | the channel is dark, the picture is frozen, a rotation was refused, a recording is missing |
 | **[Updating and rollback](Updating-and-Rollback)** | you are deploying a new version or going back to an older one |
 | **[Project tracker](Project-Tracker)** | you want to know what is still open and what still needs a human |

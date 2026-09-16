@@ -14,7 +14,9 @@ If a task is on this page, it is not done.
 | **Last updated** | 2026-09-16 |
 
 **Legend** — Pri: `P0` live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
-Status: `OPEN` (someone could start it) · `BLOCKED` (needs the owner, a console, or hardware).
+Status: `OPEN` (someone could start it) · `BLOCKED` (needs the owner, a console, or hardware) ·
+`DELAYED` (the fix is known and verified, but the current machine cannot afford it — reopen when the
+hardware is replaced).
 
 A reminder that applies to every task here: the **shipped configuration wins over the docs**. When a
 `docs/*.md` page and `conf/stream.env.example` disagree, the config is right and the page needs
@@ -32,6 +34,7 @@ editing.
 | T-09 | P1 | Camera/ONVIF is unauthenticated on the LAN (`:8899`, no auth), and WS-Discovery trusts any responder. | A host on the LAN can reboot or reconfigure the camera, watch the stream directly, or substitute its own video into the public broadcast. Needs a VLAN or camera credentials — network policy, not code. | BLOCKED |
 | T-10 | P2 | Full Disk Access is granted to `/bin/zsh`. | TCC keys on the binary, so every script and every `pip`/`npm` postinstall run from zsh inherits full-disk access for the whole account, and it outlives this project. A signed wrapper would be narrower. | BLOCKED |
 | T-23 | P2 | The streamer accepts **password authentication**, and as of 2026-09-16 five machines hold unrestricted keys to it (`node1`–`node4`, `macbook-ab`). Decide: disable `PasswordAuthentication`, rotate the streamer's password, and/or narrow which nodes keep access. | A shell on any one of those five machines is full control of the channel — the stream key is visible in `ps` and the OAuth refresh token is in `conf/yt_oauth.json`. The two pre-existing keys were left in place. Setup is in `docs/machines.md`. | BLOCKED |
+| T-24 | P2 | **Lens distortion is fixable and we are not fixing it yet.** The camera's cheap wide-angle lens bows straight lines outward at the left/right borders. The fix (`lenscorrection=cx=0.5:cy=0.5:k1=-0.06:k2=0`, no crop needed) is verified, and the recipe, strength table and measurements are in [Lens correction](Lens-Correction). | **Deferred for CPU, not for knowledge.** The filter is single-threaded and costs ~3.15 ms/frame at 1080p30; scaled to the streamer's 2015 dual-core i5-5250U that is an estimated **27–39% of one core**, against ~34% idle and a load average near 5 on 4 threads, and it is a serial step in the live chain. Reopen when the laundry CCTV Mac is replaced — softening `hqdn3d`, which costs ~3× more, would pay for it outright. | DELAYED |
 
 ---
 

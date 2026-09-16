@@ -2,6 +2,7 @@
 - [Getting started](Getting-Started)
 - [Day-to-day](Day-to-Day)
 - [How it works](How-It-Works)
+- [Lens correction](Lens-Correction)
 - [Troubleshooting](Troubleshooting)
 - [Updating and rollback](Updating-and-Rollback)
 - [Project tracker](Project-Tracker)
