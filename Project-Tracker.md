@@ -8,6 +8,7 @@ Single source of truth for open work. Updated after every push to `main`.
 | **Channel** | <https://www.youtube.com/@ternaklaundrybengkong> |
 | **Latest audit** | [2026-09-16 full audit](https://github.com/Pummelchen/YTLive_Laundry/blob/main/AUDIT/2026-09-16-full-audit.md) |
 | **Audit fixes landed in** | [`df233ca`](https://github.com/Pummelchen/YTLive_Laundry/commit/df233ca) (38 files, +1834/−286) and [`3066ea6`](https://github.com/Pummelchen/YTLive_Laundry/commit/3066ea6) |
+| **Deployed version** | **1.0** = [`fd8698f`](https://github.com/Pummelchen/YTLive_Laundry/commit/fd8698f), tagged `v1.0`, snapshotted in [`backup/1.0/`](https://github.com/Pummelchen/YTLive_Laundry/tree/main/backup/1.0) |
 | **Last updated** | 2026-09-16 |
 
 **Legend** — Pri: `P0` release/live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
@@ -68,6 +69,7 @@ Reminder from `AGENTS.md`: the **shipped configuration wins over the docs**; whe
 | D-14 | 40+ documentation claims contradicted the code (`CORR_MIN`, `LOG_MAX_BYTES`, `ENC_BITRATE`, `aac_at`, `enableAutoStop`, `MODE="copy"`, `ROTATE_GRACE`, a phantom `--host` flag, a non-existent install bundle, …). All corrected, and every doc now explains *why* the old text was wrong so the history is not lost. | `README.md`, `docs/*`, `AGENTS.md`, `.gitignore` |
 | D-15 | `YT_TOKEN_TTL_DAYS` never reached `yt_api.py` at all — `conf/stream.env` is sourced, not exported, and `yt_api_call` did not pass it. Now exported in the example *and* passed explicitly in `lib.sh`. | `lib.sh`, `conf/stream.env.example` |
 | D-16 | `AGENTS.md`'s line counts, `set -u` claim, monitor-`*` behaviour, fresh-clone behaviour and OAuth trap were all stale or wrong. Reconciled with the code, and two new traps added: the API-is-required account and the dead-knobs list. | `AGENTS.md` |
+| D-17 | **Version 1.0 frozen.** The code that was live in production (`fd8698f`) is tagged `v1.0` and snapshotted in `backup/1.0/` — 41 files, everything tracked except `MP3/`, `SHA256SUMS`-verified and **proved byte-identical to the commit** by `git hash-object` against `git rev-parse fd8698f:<path>` (41/41). `backup/1.0/MANIFEST.md` also records the defects that version contains. Not a release: no artifacts, no Release page. | `backup/` |
 
 ---
 
