@@ -176,6 +176,20 @@ cat log/monitor.heartbeat                                  # must start with an 
 > which is exactly what made it easy to miss. Hence: scan the machine first, back up the machine,
 > and check the tooling afterwards.
 
+### There is no email notification, and that is deliberate
+
+A deploy is an **attended** operation: run the pre-flight, read it, watch the deploy.
+
+A remote monitor that polled `ternak-macbook` over SSH and emailed progress every minute was tried
+and then **retired**. It twice reported the wrong thing — it called a deploy that had rolled back
+"PUBLISHING", and it raised a false "never started" alarm — because it inferred what was happening
+from momentary snapshots taken over the network rather than from the result. That is a design
+flaw, not a bug to patch.
+
+`bin/deploy-release.sh` already knows the real outcome, locally: the exit code, the verification
+result and whether the rollback was clean. **If notifications are ever wanted, put them inside that
+script** rather than polling it from another machine.
+
 ---
 
 ## Rolling back
