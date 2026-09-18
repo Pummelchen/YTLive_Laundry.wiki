@@ -21,27 +21,46 @@ off air.
 
 `bin/status.sh` cannot reach the streamer at all, or you are reading this because the
 [external watchdog](External-Watchdog) emailed you. Either way the problem is the **host**, not the
-stream — and every retry in this project runs on that host, so none of them can help. A Mac that is
-off cannot re-run anything.
+stream, and every retry in this project runs on that host — so none of them can help. A Mac that is
+off or asleep cannot re-run anything.
 
-- **Is it powered?** Check the charger, the outlet and the shop's power. The 2026-09-18 outage
-  started this way: the shop lost power, the Mac ran on battery, slept lid-closed and never
-  restarted.
-- **Is the lid closed?** The Mac must be set to stay awake with the lid closed on AC
-  (`sudo pmset -c sleep 0 disablesleep 1`) and to restart after a power cut
-  (`sudo pmset -a autorestart 1`). Read the current settings with `pmset -g`. Both are open work in
-  the [Project tracker](Project-Tracker) because they were never applied on this machine.
-- **Is the router up?** The router and the ISP are separate failure points. The shop's public IP
-  answering ICMP proves only that the uplink is up — not that the Mac, or the router behind it, is.
-- **Is it on the tailnet?** From another machine, `tailscale status` should list `ternak-macbook`.
-  Absent means the host is gone (power or network); present while the channel is dark points at the
-  publisher, the token or the camera instead — follow the section below.
+**What the 2026-09-18 outage actually was.** The shop stayed open with power and wifi up throughout,
+and the Mac's lid is always shut — it had streamed that way for days. `caffeinate -s` prevents
+system sleep **on AC power only**, and lid-close sleep is a separate assertion that none of those
+flags touch. So losing mains for even an instant sleeps a closed-lid Mac, and nothing wakes it short
+of a human opening the lid. That is why this class needs `disablesleep`, not just `autorestart`.
+
+Work in this order when you reach the machine:
+
+1. **Look before you touch.** Screen off and it wakes on a keypress or on opening the lid → it was
+   **asleep**: open the lid and it recovers by itself, because `KeepAlive` restarts the stream. Open
+   but clearly hung → hold the power button ~10 s. Nothing at all → press power.
+2. **If it responds at all, collect the evidence BEFORE rebooting** — a reboot destroys the
+   in-memory half:
+
+   ```bash
+   cd ~/Downloads/YTLive && git pull
+   bin/forensics.sh --save      # read-only: sleep log, swap, panics, shutdown cause
+   ```
+
+   Watch for a battery/AC transition plus a `Sleep` at the outage minute in `pmset -g log`.
+3. **Then close the class permanently:**
+
+   ```bash
+   sudo bin/harden-host.sh --go   # applies, then verifies
+   bin/harden-host.sh --check     # must PASS
+   ```
+4. **Is the router up?** The router and the ISP are separate failure points. The shop's public IP
+   answering ICMP proves only that the uplink is up — not that the Mac, or the router behind it, is.
+5. **Is it on the tailnet?** From another machine, `tailscale status` should list `ternak-macbook`.
+   Absent means the host is gone (power or network); present while the channel is dark points at the
+   publisher, the token or the camera instead — follow the section below.
 
 The external watchdog runs **off** the streamer and should already have emailed you: a dark alert
-after 15 minutes, or a host-unreachable alert when the channel is unreadable too. If it did not,
-fix the alert path before anything else — a silent watchdog is worse than none. Recovery itself
-needs physical access; `autorestart` and a UPS are what let the next power cut recover without a
-person.
+after 15 minutes, or a host-unreachable alert when the channel is unreadable too. If it did not, fix
+the alert path before anything else — a silent watchdog is worse than none. Recovery still needs
+physical access; a UPS on the Mac **and** the router is the only thing that survives a long power
+cut (T-30).
 
 ---
 
