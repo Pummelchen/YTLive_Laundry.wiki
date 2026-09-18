@@ -117,6 +117,26 @@ watchdog.
 
 ---
 
+### What the installer checks before it writes anything
+
+`watchdog-install.sh` is POSIX `sh`, deliberately — the watchdog host is usually Linux and Debian
+ships no zsh. It has been run against the real host, and each of these is a bug it had first
+(2026-09-19):
+
+- **It never picks the macOS system python.** `/usr/bin/python3` is the Xcode Command Line Tools
+  build (3.9.6, against 3.14.7 in `/opt/homebrew/bin`), and choosing by PATH order is what broke
+  the 2026-09-17 deploy. The newest interpreter wins.
+- **It sets a `PATH` for the service.** A launchd job gets `/usr/bin:/bin:/usr/sbin:/sbin` and
+  `yt-dlp` lives in `~/.local/bin`, so without this the watchdog would start and report `UNKNOWN`
+  forever — a blind watchdog that looks exactly like a dark channel.
+- **It refuses `--start` while `yt-dlp` is invisible to the job**, for the same reason.
+- **`--dry-run`** reports the interpreter, the job `PATH` and both tools, and writes nothing. Use
+  it before reinstalling anything on a live host.
+- **A failed run cannot damage the installed unit.** It renders to a temp file, refuses an empty
+  result, and only then moves it into place; the template is resolved before anything is written.
+- **Re-running it is safe**, including from the installed copy; an existing `conf/watchdog.env`
+  (which holds the mail secret) is never overwritten.
+
 ## Configuring the email path
 
 Delivery is **Gmail SMTP submission** — `smtp.gmail.com` on port `587` with STARTTLS — using a
