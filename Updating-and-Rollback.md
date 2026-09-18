@@ -32,7 +32,8 @@ They do contain a generated `README-ARCHIVE.txt` explaining all of the above, `L
 
 | Version | What it is |
 |---|---|
-| **2.2** | the external watchdog and the host hardening for the 2026-09-18 outage. **Deploy this.** |
+| **2.3** | host forensics (`bin/forensics.sh`) and a `pmset` hardening you can verify (`bin/harden-host.sh`) — the fix for the 2026-09-18 host loss. **Deploy this.** |
+| **2.2** | the external watchdog: it runs off the streamer and emails when the channel goes dark. |
 | **2.1** | the installer fixes — `install.sh` could not complete and installed the wrong `yt-dlp`. First deployed and verified 2026-09-17 04:00 WIB. |
 | **2.0** | the September 2026 audit fixes. |
 | **1.0** | the code that was running on `ternak-macbook` on 2026-09-16. The rollback target — and it contains both publisher-killing bugs described in its release notes. |

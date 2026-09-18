@@ -9,7 +9,7 @@ If a task is on this page, it is not done.
 |---|---|
 | **Repository** | <https://github.com/Pummelchen/YTLive_Laundry> |
 | **Operator's guide** | [Home](Home) |
-| **Latest release** | [2.2](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.2) — see [Updating and rollback](Updating-and-Rollback) |
+| **Latest release** | [2.3](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.3) — see [Updating and rollback](Updating-and-Rollback) |
 | **Streamer** | `ternak-macbook` — **OFFLINE since 2026-09-18T10:19:54Z; needs physical access.** Last known running version **2.1**, deployed 2026-09-17 04:00 WIB and verified. |
 | **External watchdog** | **live on `vpn-germany`** — the Intel VPS, systemd unit `ytlive-watchdog` |
 | **Last updated** | 2026-09-19 |
