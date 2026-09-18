@@ -7,6 +7,7 @@
 - [Updating and rollback](Updating-and-Rollback)
 - [External watchdog](External-Watchdog)
 - [Project tracker](Project-Tracker)
+- [Risks and notes](Risks-and-Notes)
 - ---
 - [Repository](https://github.com/Pummelchen/YTLive_Laundry)
 - [Releases](https://github.com/Pummelchen/YTLive_Laundry/releases)
