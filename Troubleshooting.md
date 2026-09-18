@@ -17,6 +17,34 @@ off air.
 
 ---
 
+## The channel is dark and the streamer itself is unreachable
+
+`bin/status.sh` cannot reach the streamer at all, or you are reading this because the
+[external watchdog](External-Watchdog) emailed you. Either way the problem is the **host**, not the
+stream — and every retry in this project runs on that host, so none of them can help. A Mac that is
+off cannot re-run anything.
+
+- **Is it powered?** Check the charger, the outlet and the shop's power. The 2026-09-18 outage
+  started this way: the shop lost power, the Mac ran on battery, slept lid-closed and never
+  restarted.
+- **Is the lid closed?** The Mac must be set to stay awake with the lid closed on AC
+  (`sudo pmset -c sleep 0 disablesleep 1`) and to restart after a power cut
+  (`sudo pmset -a autorestart 1`). Read the current settings with `pmset -g`. Both are open work in
+  the [Project tracker](Project-Tracker) because they were never applied on this machine.
+- **Is the router up?** The router and the ISP are separate failure points. The shop's public IP
+  answering ICMP proves only that the uplink is up — not that the Mac, or the router behind it, is.
+- **Is it on the tailnet?** From another machine, `tailscale status` should list `ternak-macbook`.
+  Absent means the host is gone (power or network); present while the channel is dark points at the
+  publisher, the token or the camera instead — follow the section below.
+
+The external watchdog runs **off** the streamer and should already have emailed you: a dark alert
+after 15 minutes, or a host-unreachable alert when the channel is unreadable too. If it did not,
+fix the alert path before anything else — a silent watchdog is worse than none. Recovery itself
+needs physical access; `autorestart` and a UPS are what let the next power cut recover without a
+person.
+
+---
+
 ## The channel is dark but the streamer is running
 
 `bin/status.sh` shows `publisher: pushing to YouTube` but `YouTube says: OFFLINE`.
@@ -185,7 +213,7 @@ tail -20 ~/Library/Logs/YTLive/stream.err.log
 Confirm the tree is not the problem before blaming the host:
 
 ```bash
-tests/run.sh          # 84 checks, no credentials needed
+tests/run.sh          # 168 checks, no credentials needed
 bin/smoke_test.sh     # needs conf/yt_oauth.json; exit 0 means safe to restart
 ```
 

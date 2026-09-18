@@ -41,6 +41,7 @@ it first whenever anything looks wrong.
 | **[Lens correction](Lens-Correction)** | you are wondering why the borders curve, or you have just replaced the CCTV Mac |
 | **[Troubleshooting](Troubleshooting)** | the channel is dark, the picture is frozen, a rotation was refused, a recording is missing |
 | **[Updating and rollback](Updating-and-Rollback)** | you are deploying a new version or going back to an older one |
+| **[External watchdog](External-Watchdog)** | you want to know what emails you when the channel goes dark, and how it decides |
 | **[Project tracker](Project-Tracker)** | you want to know what is still open and what still needs a human |
 
 ---
@@ -71,7 +72,7 @@ hop, precisely so a camera dropout never tears down the stream. The publisher ke
 ## Before you restart anything
 
 ```bash
-tests/run.sh           # 84 checks; no camera, network, ffmpeg or credentials needed
+tests/run.sh           # 168 checks; no camera, network, ffmpeg or credentials needed
 bin/smoke_test.sh      # exit 0 means it is safe to restart
 ```
 

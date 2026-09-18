@@ -5,6 +5,7 @@
 - [Lens correction](Lens-Correction)
 - [Troubleshooting](Troubleshooting)
 - [Updating and rollback](Updating-and-Rollback)
+- [External watchdog](External-Watchdog)
 - [Project tracker](Project-Tracker)
 - ---
 - [Repository](https://github.com/Pummelchen/YTLive_Laundry)

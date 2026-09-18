@@ -9,9 +9,10 @@ If a task is on this page, it is not done.
 |---|---|
 | **Repository** | <https://github.com/Pummelchen/YTLive_Laundry> |
 | **Operator's guide** | [Home](Home) |
-| **Latest release** | [2.1](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.1) — see [Updating and rollback](Updating-and-Rollback) |
-| **Running in production** | **2.1** on `ternak-macbook`, deployed 2026-09-17 04:00 WIB and verified |
-| **Last updated** | 2026-09-17 |
+| **Latest release** | [2.2](https://github.com/Pummelchen/YTLive_Laundry/releases/tag/v2.2) — see [Updating and rollback](Updating-and-Rollback) |
+| **Streamer** | `ternak-macbook` — **OFFLINE since 2026-09-18T10:19:54Z; needs physical access.** Last known running version **2.1**, deployed 2026-09-17 04:00 WIB and verified. |
+| **External watchdog** | **live on `vpn-germany`** — the Intel VPS, systemd unit `ytlive-watchdog` |
+| **Last updated** | 2026-09-19 |
 
 **Legend** — Pri: `P0` live-safety, `P1` correctness, `P2` hardening, `P3` tidy.
 Status: `OPEN` (someone could start it) · `BLOCKED` (needs the owner, a console, or hardware) ·
@@ -26,6 +27,25 @@ editing.
 that one is finished **and verified** — the owner's standing rule. Two live changes at once makes a
 failure ambiguous, and the streamer is a single machine.
 
+**And only one thing may notify.** The standing rule is **no notifications — every failure path
+retries**, and it still holds for the streamer: nothing on it depends on a human noticing. The sole
+exception is the [external watchdog](External-Watchdog), which runs *off* the streamer on an
+always-on host and is the only component permitted to email a human, because a host that is off
+cannot retry and cannot restart itself. Nothing else in the project may notify.
+
+---
+
+## Recent incidents
+
+| When | What happened | Resolution |
+|---|---|---|
+| **2026-09-18** | At **10:19:54Z** the streamer `ternak-macbook` dropped off the network, 5 h 14 m into an 8 h 03 m segment (last broadcast `3Cnxr6fTrWk`; Tailscale's last contact `10:20:00Z`). The shop's own uplink stayed up — its public egress IP answered ICMP 10/10 at ~5 ms — so this was **host loss, not an ISP outage**. Most likely a shop power/router loss, after which the Mac ran on battery, slept lid-closed, and never restarted because `autorestart` is off and lid-closed sleep is not disabled. The channel stayed dark **10 h 23 m** with nobody notified. | **Streamer still down and needs physical access** (the shop was closed overnight). The fix is open work: **T-29** (`pmset` hardening) and **T-30** (a UPS on the Mac and the router). The notification gap is now covered by the [external watchdog](External-Watchdog); making it redundant is **T-31**. |
+
+This is exactly the failure the standing **"no notifications — every failure path retries"** rule
+could not cover: a host that is off cannot retry. The [external watchdog](External-Watchdog) is the
+deliberate, documented exception — it runs off the streamer and is the only component permitted to
+notify a human.
+
 ---
 
 ## Needs the owner
@@ -39,6 +59,10 @@ failure ambiguous, and the streamer is a single machine.
 | T-23 | P2 | The streamer accepts **password authentication**, and as of 2026-09-16 five machines hold unrestricted keys to it (`node1`–`node4`, `macbook-ab`). Decide: disable `PasswordAuthentication`, rotate the streamer's password, and/or narrow which nodes keep access. | A shell on any one of those five machines is full control of the channel — the stream key is visible in `ps` and the OAuth refresh token is in `conf/yt_oauth.json`. The two pre-existing keys were left in place. Setup is in `docs/machines.md`. | BLOCKED |
 | T-24 | P2 | **Lens distortion is fixable and we are not fixing it yet.** The camera's cheap wide-angle lens bows straight lines outward at the left/right borders. The fix (`lenscorrection=cx=0.5:cy=0.5:k1=-0.06:k2=0`, no crop needed) is verified, and the recipe, strength table and measurements are in [Lens correction](Lens-Correction). | **Deferred for CPU, not for knowledge.** The filter is single-threaded and costs ~3.15 ms/frame at 1080p30; scaled to the streamer's 2015 dual-core i5-5250U that is an estimated **27–39% of one core**, against ~34% idle and a load average near 5 on 4 threads, and it is a serial step in the live chain. Reopen when the laundry CCTV Mac is replaced — softening `hqdn3d`, which costs ~3× more, would pay for it outright. | DELAYED |
 | T-25 | P2 | **The camera's on-screen clock is exactly one hour fast — its timezone is UTC+8 (the Chinese factory default), not UTC+7 (WIB).** Diagnosed 2026-09-17: ONVIF `GetSystemDateAndTime` reports `UTCDateTime 2026-09-16 17:03:03` with `DateTimeType=NTP`, and actual UTC at that moment was 17:03 — **so the clock itself is correct and NTP-synced.** The frame's burned-in time read `00:57:46` when UTC was `16:58:21`, i.e. exactly +8h. **The fix is to set the camera's timezone, not its clock.** **T-22 is done** — 2.1 was deployed and verified on 2026-09-17, so this is now the next change available and waits for nothing else. It touches the camera rather than the streamer, so a camera hiccup cannot take the channel down; the stream is unaffected by it either way. | **Route — the only one.** The camera answers on 554 (RTSP) and 8899 (ONVIF) only: port 80 is closed, so there is no web UI, and 34567/37777 are closed, so there is no XM/Dahua CGI. So the single option is ONVIF `SetSystemDateAndTime` with `TimeZone/tt:TZ=WIB-7` (POSIX inverts the sign, so UTC+7 is `WIB-7`), `DateTimeType=NTP`, `DaylightSavings=false` — **keep NTP**, because `Manual` would let the clock drift. **Then verify by capturing a frame and reading the OSD.** A success response proves nothing here: this firmware is documented in the audit as accepting ONVIF writes, reporting them back correctly and then ignoring them, and `GetCapabilities` advertises only `SystemBackup`/`SystemLogging`. If the OSD does not move, stop and record it as not fixable on this firmware. | OPEN |
+| T-29 | P0 | **Apply the documented `pmset` host hardening on the streamer** — `sudo pmset -a autorestart 1` and `sudo pmset -c sleep 0 disablesleep 1` — and verify it with `pmset -g`. | **The fix for the 2026-09-18 host loss, recorded as still-wanted and never applied.** With `autorestart` off and lid-closed sleep enabled, the Mac ran on battery after the shop lost power, slept, and never came back: 10 h 23 m dark. `autorestart 1` makes it power itself back on when power returns, and `disablesleep 1` keeps it running lid-closed on AC. Verification is a `pmset -g` read, not a feeling. It cannot help against a power cut that does not return — that is T-30. **Needs physical access; the streamer has been offline and unreachable since 2026-09-18T10:19:54Z.** | BLOCKED |
+| T-30 | P1 | **Put a UPS on the Mac AND on the router at the shop.** | **The only fix that survives a power cut, and the single cheapest reliability win.** On 2026-09-18 the shop's uplink stayed up while the Mac vanished; power loss is the leading explanation, and no software setting (`autorestart`, `disablesleep`) helps a machine with no power. The router needs one as much as the Mac: a Mac that reboots into a dead router is still dark. | BLOCKED |
+| T-31 | P2 | **Give the watchdog redundancy — a second watchdog host, or a dead-man check on the watchdog itself.** | **One watchdog is now the single point of failure for the notification path it exists to provide.** If `vpn-germany` dies, loses the tailnet, or its mail path breaks silently, the 2026-09-18 hole is back and nobody is told. A second independent host — or a dead-man check that emails when the watchdog stops checking in — makes "nobody noticed" require two independent failures. | OPEN |
+| T-32 | P2 | **v3.0 — move the datacenter side to a Hetzner Singapore VPS and port the streamer to Linux.** The shop would push the camera to the VPS over SRT with `-c copy` (~2.3 Mbit/s outbound instead of the current ~6.8 Mbit/s RTMP push); encode and rotation run on the VPS. The camera is **never** exposed to the internet — no port-forward (T-09 records that it is unauthenticated on the LAN). | **It removes the two things that took the channel down: a laptop-class host in a shop with no power protection, and a fat upstream dependency.** A multi-day breaking change; it needs the `AGENTS.md` macOS-only rule revisited, and it is gated behind 2.2 shipping. | OPEN |
 
 ---
 
