@@ -212,9 +212,13 @@ nothing, set `WATCH_ALERT_MODE="file"` or `"stdout"`.
   the primary reader is answered with *"Sign in to confirm you're not a bot"*, while the identical
   command on the streamer resolves the channel (`Fo0bJ7V28zU|True`). The block is the VPS address,
   not the channel, and it means the channel signal currently rests on the HTTP reader alone — which
-  is why that reader now demands positive evidence in both directions. The robust fix is a
-  read-only YouTube API credential on this host, and that is a credential-direction decision for
-  the operator, not a change to make quietly.
+  is why that reader now demands positive evidence in both directions. **The alternative was
+  considered and declined (2026-09-20):** giving this host a read-only YouTube API credential
+  would restore the primary reader and the video id, but it also widens what the VPS does with
+  the channel, and the operator's decision is that no VPS is used as a streaming helper — the
+  same decision that closed the v3.0 plan. So this remains a stated limit: the channel signal
+  rides on one reader, the `video id` is absent from alert bodies, and a further YouTube markup
+  change would blind it again (the 45-minute "blind" email is the alarm for exactly that).
 - **The second channel reader is a second opinion, not ground truth.** It decides from the page's
   shape, so a consent wall, a bot check or a further markup change is `unknown` — it degrades
   instead of guessing, and `UNKNOWN` still never pages (though it does email "blind" after
