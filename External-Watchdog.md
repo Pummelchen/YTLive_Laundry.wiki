@@ -109,6 +109,8 @@ Defaults; every threshold is a setting in `conf/watchdog.env`.
 | Heartbeat stale ≥ `WATCH_HEARTBEAT_MAX` (15 min) | a dead-man page even while the channel read is `unknown` — armed, and the streamer pushes every 5 min, so a stale file means the application really did stop |
 | Free disk below `WATCH_DISK_MIN_MB` (2 GB) | one "streamer disk low" email, **even while the stream is perfectly live**, then a reminder every 6 h — the figure rides in the same 5-minute push, and the floor sits above the streamer's own `DISK_LOW_MB` (1 GB) so its housekeeping trims first |
 | Disk back above the floor | one "disk is back above the floor" email |
+| A published recording came out short or is gone | one "recording problem" email, reported **while the channel is live** — the streamer detects it (it is the only side that can read the recording), and the problem travels in the 5-minute push, so no credential is needed here |
+| The next published recording is whole again | one "recording problem cleared" email |
 | Disk figure missing or the push stale | silence — an old number would page about a disk that may be fine now |
 | Host gone **and** channel unreadable ≥ 15 min | treated as an outage, attributed to the host |
 | Host absent from the tailnet but channel verified live | silence — the stream is fine |

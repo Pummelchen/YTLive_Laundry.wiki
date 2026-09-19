@@ -248,7 +248,7 @@ tail -20 ~/Library/Logs/YTLive/stream.err.log
 Confirm the tree is not the problem before blaming the host:
 
 ```bash
-tests/run.sh          # 707 checks, no credentials needed
+tests/run.sh          # 738 checks, no credentials needed
 bin/smoke_test.sh     # needs conf/yt_oauth.json; exit 0 means safe to restart
 ```
 

@@ -105,7 +105,7 @@ shasum -a 256 -c YTLive_Laundry-2.4-source.tar.gz.sha256    # must say OK
 tar -xzf YTLive_Laundry-2.4-source.tar.gz -C ~/Downloads/YTLive
 
 cd ~/Downloads/YTLive
-tests/run.sh                 # 707 checks, no credentials needed
+tests/run.sh                 # 738 checks, no credentials needed
 bin/smoke_test.sh            # exit 0 = safe to restart
 
 # restore anything you had customised

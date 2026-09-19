@@ -30,7 +30,7 @@ What each section means:
 | camera | `192.168.1.3:554 reachable` | the stream shows the filler still; see the camera section below |
 | disk | `12 GB free` | below 200 MB the streamer starts warning too |
 | rotation history | `last 10 rotations: all succeeded` | read the last few lines |
-| recordings | `N recordings saved and reviewable, none lost` | a `MISSING` means a segment ran past 12 h and YouTube never archived it |
+| recordings | `N recordings saved and reviewable, none lost` | a `MISSING` means a segment ran past 12 h and YouTube never archived it. From 2.11 a `short` (published under the 8h00m floor) or `gone` (published, then unavailable) recording is a separate `FAIL` with the id and duration — the cut-time verdict is optimistic, YouTube trims the head afterwards, and the second read 24 h later is what catches it |
 | network transport | `transport OK`, traffic on the intended primary | a `WARN` means traffic is not on the intended primary (wired) or the classifier is not `OK`; see the network section |
 
 ---
