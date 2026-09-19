@@ -287,6 +287,8 @@ fixed offset, and it is truncated at each publisher start instead.
     log/rotating                epoch deadline; the watchdog stands down until then
     log/rotate_now              touch this to force a rotation
     log/monitor.heartbeat       the watchdog writes here; the streamer watches it
+    log/heartbeat.log           the streamer's pushes to the watchdog host (one line per push)
+    conf/heartbeat.token        the shared dead-man secret: 600, gitignored, never on a command line
     log/cam_ip                  the resolved camera address
     log/golden.jpg? -> conf/golden.jpg   the watchdog's reference frame
 

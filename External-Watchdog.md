@@ -61,10 +61,16 @@ threshold sits well above that.
 3. **A dead-man heartbeat** (`WATCH_HEARTBEAT`, `WATCH_HEARTBEAT_MAX` 900 s). The watchdog checks a
    heartbeat file; if it goes stale the **application** has gone silent even while the channel read
    is `unknown`. A stale heartbeat is positive evidence; a fresh one adds nothing; an **absent** file
-   is an unconfigured deployment and never pages. **Nothing writes that file yet, and delivery is
-   deliberately unimplemented** (T-34): the options are an authenticated push endpoint or a
-   restricted SSH pull, and choosing between them is a security decision. The shipped default is
-   empty, so this signal is off until someone wires it.
+   is an unconfigured deployment and never pages. **The delivery path exists now, and it is a push**
+   (T-34): `yt_heartbeat.py serve` runs on this host as `ytlive-heartbeat.service`, bound to the
+   tailnet address and taking one authenticated `POST /heartbeat`; the streamer runs
+   `yt_heartbeat.py push` every `HEARTBEAT_INTERVAL` (300 s) with `HEARTBEAT_URL` set. The payload is
+   a real status, not just a timestamp — host, uptime, free disk MB, publisher liveness, the recorded
+   network state and the current broadcast id — so the state file answers "was the streamer's
+   *application* alive" with detail. The shared secret lives in a 600 file on each host and travels to
+   the pusher as a **file path, never on a command line**. Push rather than pull on purpose: the
+   streamer may post a status, but it must never be able to reach into the host that holds the mail
+   password.
 
 **`UNKNOWN` never alerts.** `UNKNOWN` means *the lookup failed*, never *the channel is dark*. A rate
 limit, a stale tool, a changed page or the watchdog's own network dropping must not send anyone an
@@ -88,7 +94,7 @@ Defaults; every threshold is a setting in `conf/watchdog.env`.
 | Short dark blip that never alerted | silence, and no recovery mail either |
 | Channel `UNKNOWN` | **never** a dark alert |
 | `UNKNOWN` ≥ 45 min (`WATCH_BLIND_GRACE`) | one "the watchdog is blind" email |
-| Heartbeat stale ≥ `WATCH_HEARTBEAT_MAX` (15 min) | a dead-man page even while the channel read is `unknown` — **no delivery path yet**, so silent until T-34 is wired |
+| Heartbeat stale ≥ `WATCH_HEARTBEAT_MAX` (15 min) | a dead-man page even while the channel read is `unknown` — armed, and the streamer pushes every 5 min, so a stale file means the application really did stop |
 | Host gone **and** channel unreadable ≥ 15 min | treated as an outage, attributed to the host |
 | Host absent from the tailnet but channel verified live | silence — the stream is fine |
 
@@ -180,9 +186,12 @@ nothing, set `WATCH_ALERT_MODE="file"` or `"stdout"`.
 - **The second channel reader is a second opinion, not ground truth.** It trusts the page's own
   `isLiveNow` marker, so a consent wall, a bot check or a markup change is `unknown` — it degrades
   instead of guessing, and `UNKNOWN` still never pages.
-- **The heartbeat has no delivery path yet.** The watchdog side reads and thresholds it, but nothing
-  writes it from the streamer, so the shipped default is empty and the signal is off. Until T-34 is
-  wired, a silent application is only visible through the channel and host signals.
+- **The heartbeat's limits.** The streamer has to be able to reach this host, so a network partition
+  looks like a dead application until the pushes resume (that is intended: an unreachable streamer is
+  not a healthy one). Arming is ordered — the watchdog must only point `WATCH_HEARTBEAT` at the state
+  file **after** the pushes arrive, because an armed watchdog in front of a streamer that never pushed
+  is a real page for a healthy stream. The tracked `conf/watchdog.env.example` therefore ships it
+  empty, while a wired install sets it in the live `watchdog.env`.
 - **One watchdog is itself a single point of failure.** A second host, or a dead-man check on the
   watchdog, is open work in the [Project tracker](Project-Tracker).
 - A watch host that loses its own network reports `UNKNOWN` and, after `WATCH_BLIND_GRACE`, says so
