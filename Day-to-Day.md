@@ -239,8 +239,17 @@ bin/cam_ip.py                    # resolve the camera's address (--onvif to forc
 bin/camscan.py                   # find cameras on the LAN (ONVIF + port sweep)
 bin/onvif_probe.py <host>        # pull RTSP URLs from an ONVIF camera
 bin/cam_config.py get            # what the camera has been TOLD (not what it delivers)
+bin/cam_time.py get              # the camera's own clock and timezone
+bin/cam_time.py set WIB-7        # set it (NTP on, no DST) - see the note below
 bin/cam_reboot.py                # reboot the camera
 ```
+
+**The clock burned into the picture is an hour fast, and it cannot be fixed.** The camera renders
+UTC+8 on a UTC+7 island, so every viewer sees a time an hour ahead. `bin/cam_time.py set WIB-7` is
+accepted by the camera and read straight back — and the on-screen time does not move, exactly like
+the encoder settings it also ignores. The camera's UTC clock is correct and NTP-synced, so nothing
+downstream depends on the display. Do not spend time on it; it is recorded in the repository's
+`docs/camera.md`.
 
 The camera is on DHCP. A background watcher probes port 554 every 30 s and re-discovers it via
 ONVIF when it stops answering, rewriting `log/cam_ip` and `CAM_URL` — so a moved camera repairs

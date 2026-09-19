@@ -159,12 +159,16 @@ You are looking for `PREPARE:` **before** `publisher up`, and then `LIVE:`.
 ## 6. Before you ever restart it
 
 ```bash
-tests/run.sh          # 326 checks; needs no camera, network, ffmpeg or credentials
+tests/run.sh          # 521 checks; needs no camera, network, ffmpeg or credentials
 bin/smoke_test.sh     # syntax/AST plus the real API commands and prepare --dry-run
 ```
 
 `bin/smoke_test.sh` exits 0 only when it is safe to restart. It needs `conf/yt_oauth.json`, so it
 cannot pass on a bare clone — that is expected, not a fault.
+
+`tests/run.sh` also runs automatically in CI (`.github/workflows/ci.yml`, macOS runners) on every
+push to `main` and on every pull request. `bin/smoke_test.sh` is deliberately **not** in CI because
+it needs that credential, so it stays a by-hand gate — a green check does not cover it.
 
 Both outages this project has had came from editing a path and validating everything except that
 path. Run the gates.

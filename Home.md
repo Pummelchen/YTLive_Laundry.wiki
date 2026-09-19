@@ -72,7 +72,7 @@ hop, precisely so a camera dropout never tears down the stream. The publisher ke
 ## Before you restart anything
 
 ```bash
-tests/run.sh           # 326 checks; no camera, network, ffmpeg or credentials needed
+tests/run.sh           # 521 checks; no camera, network, ffmpeg or credentials needed
 bin/smoke_test.sh      # exit 0 means it is safe to restart
 ```
 
