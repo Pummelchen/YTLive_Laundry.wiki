@@ -13,17 +13,18 @@ This page is the operator's view of it.
 
 ## Why it exists
 
-On **2026-09-18** the streamer `ternak-macbook` dropped off the network at `10:19:54Z`, 5 h 14 m
-into an 8 h 03 m segment. The publisher's own watchdog, the monitor, `stream.sh`'s retry loops and
-launchd's `KeepAlive` all behaved correctly — and all were useless, because the machine itself was
-gone. A process that is not running cannot retry, and launchd cannot revive a Mac that is asleep or
-powered off.
+On **2026-09-18** the streamer `ternak-macbook` lost its network at `10:19:54Z`, 5 h 14 m into an
+8 h 03 m segment. The publisher's own watchdog, the monitor, `stream.sh`'s retry loops and launchd's
+`KeepAlive` all behaved correctly — and all were useless. The host was **awake and logging** the whole
+time (no reboot, no sleep, no battery transition) but had lost **DNS and its own LAN**, so nothing on
+it could reach anything. Every retry in the project retried the application layer and none of them
+touched the interface.
 
-The channel stayed dark for **10 h 23 m** and nothing said anything, because the design rule was
-**"no notifications — every failure path retries"**. That rule is right for the failures the
-streamer can retry; it is helpless for the one class it cannot reach: **the host**. The watchdog
-closes exactly that hole, which is why it is the deliberate, documented exception to the
-no-notifications rule (see the [Project tracker](Project-Tracker)).
+The channel stayed dark for **~19 h 26 m** and nothing said anything, because the design rule was
+**"no notifications — every failure path retries"**. The rule is right for the failures the streamer
+can retry; it is helpless for the one class it cannot reach: **the transport and the host**. The
+off-host watchdog closes exactly that hole, which is why it is the deliberate, documented exception to
+the no-notifications rule (see the [Project tracker](Project-Tracker)).
 
 The facts its thresholds were set against:
 
@@ -32,8 +33,9 @@ The facts its thresholds were set against:
 | Last broadcast | `3Cnxr6fTrWk`, ingest stopped `2026-09-18T10:19:54Z` |
 | Tailscale last contact with the streamer | `2026-09-18T10:20:00Z` — six seconds after ingest stopped |
 | Segments before it | four consecutive 8.05 h segments, gaps 4.5–5.2 min |
-| Shop uplink during the outage | **up** — its public egress IP answered ICMP 10/10 at ~5 ms, so this was host loss, not an ISP outage |
-| Time dark before anyone acted | 10 h 23 m |
+| Shop uplink during the outage | **up** — its public egress IP answered ICMP 10/10 at ~5 ms, so this was not an ISP outage and not the uplink |
+| Host during the outage | **awake and logging** — `kern.boottime` unchanged, zero Sleep/Wake and zero AC/battery lines in `pmset -g log`, but no DNS and no LAN |
+| Time dark before anyone acted | ~19 h 26 m |
 
 The healthy numbers matter as much as the failure: a rig in perfect order is dark for about five
 minutes every eight hours while the broadcast is cut and the successor is bound, so every alert
@@ -41,21 +43,35 @@ threshold sits well above that.
 
 ---
 
-## What it watches — two independent signals
+## What it watches
 
-1. **The channel**, via `yt-dlp`. This is the ground truth for "is the stream up". It reports
-   `live`, `offline` or `unknown` using the same `OFFLINE_SIGNS` logic as the streamer's own
-   `bin/yt_check.py`.
+1. **The channel, through two independent readers.** The primary is `yt-dlp`, using the same
+   `OFFLINE_SIGNS` logic as the streamer's own `bin/yt_check.py`. The second fetches the channel's
+   `/live` page over plain HTTPS (`urllib` — no yt-dlp, no cookies, no API key) and trusts the page's
+   own `isLiveNow` flag. They are combined: either reader saying `live` is live, both saying `offline`
+   is offline, anything else is `unknown`. The second reader exists because one can be blinded: on
+   2026-09-18 a `yt-dlp` rate limit left the watchdog blind, its recovery mail arrived **5 h 21 m
+   after** the channel had actually recovered, and its `DARK for 11 h 05 m` reminder went out 57
+   seconds *before* the recovery. A page without the `isLiveNow` marker (a consent wall, a bot check,
+   a markup change) is `unknown`, never `offline`, so the second reader degrades rather than lying.
+   `WATCH_HTTP=0` falls back to the `yt-dlp` reader alone.
 2. **The streamer host**, via `tailscale status --json`. This is what turns "dark" into a
    diagnosis — host gone means power or network; host up means publisher, token or camera — and it
-   cannot be blinded by a YouTube change the way `yt-dlp` can.
+   cannot be blinded by a YouTube change the way the channel readers can.
+3. **A dead-man heartbeat** (`WATCH_HEARTBEAT`, `WATCH_HEARTBEAT_MAX` 900 s). The watchdog checks a
+   heartbeat file; if it goes stale the **application** has gone silent even while the channel read
+   is `unknown`. A stale heartbeat is positive evidence; a fresh one adds nothing; an **absent** file
+   is an unconfigured deployment and never pages. **Nothing writes that file yet, and delivery is
+   deliberately unimplemented** (T-34): the options are an authenticated push endpoint or a
+   restricted SSH pull, and choosing between them is a security decision. The shipped default is
+   empty, so this signal is off until someone wires it.
 
-**`UNKNOWN` never alerts.** `UNKNOWN` means *the lookup failed*, never *the channel is dark*. A
-`yt-dlp` rate limit, a stale `yt-dlp`, or the watchdog's own network dropping must not send anyone
-an alarm or take a healthy channel off air — the same principle that stops a failed lookup from
-becoming a rotation on the streamer. Neither signal is trusted alone: the channel decides *whether*
-to alert, and the host decides *how to describe it*. If the host is gone **and** the channel is
-unreadable at the same time, that is treated as an outage and attributed to the host.
+**`UNKNOWN` never alerts.** `UNKNOWN` means *the lookup failed*, never *the channel is dark*. A rate
+limit, a stale tool, a changed page or the watchdog's own network dropping must not send anyone an
+alarm or take a healthy channel off air — the same principle that stops a failed lookup from becoming
+a rotation on the streamer. No signal is trusted alone: the channel decides *whether* to alert,
+and the host decides *how to describe it*. If the host is gone **and** the channel is unreadable at
+the same time, that is treated as an outage and attributed to the host.
 
 ---
 
@@ -72,6 +88,7 @@ Defaults; every threshold is a setting in `conf/watchdog.env`.
 | Short dark blip that never alerted | silence, and no recovery mail either |
 | Channel `UNKNOWN` | **never** a dark alert |
 | `UNKNOWN` ≥ 45 min (`WATCH_BLIND_GRACE`) | one "the watchdog is blind" email |
+| Heartbeat stale ≥ `WATCH_HEARTBEAT_MAX` (15 min) | a dead-man page even while the channel read is `unknown` — **no delivery path yet**, so silent until T-34 is wired |
 | Host gone **and** channel unreadable ≥ 15 min | treated as an outage, attributed to the host |
 | Host absent from the tailnet but channel verified live | silence — the stream is fine |
 
@@ -158,8 +175,14 @@ nothing, set `WATCH_ALERT_MODE="file"` or `"stdout"`.
 - **It watches that the stream is up, not that the picture is any good.** The golden-reference
   picture check is the streamer's `bin/yt_check.py`.
 - **Do not co-locate it on the streamer.** A watchdog that dies with the thing it watches is not a
-  watchdog; hosted on `ternak-macbook` it would have been silent through the whole 2026-09-18
+  watchdog; hosted on `ternak-macbook` it could not have sent anything during the whole 2026-09-18
   outage.
+- **The second channel reader is a second opinion, not ground truth.** It trusts the page's own
+  `isLiveNow` marker, so a consent wall, a bot check or a markup change is `unknown` — it degrades
+  instead of guessing, and `UNKNOWN` still never pages.
+- **The heartbeat has no delivery path yet.** The watchdog side reads and thresholds it, but nothing
+  writes it from the streamer, so the shipped default is empty and the signal is off. Until T-34 is
+  wired, a silent application is only visible through the channel and host signals.
 - **One watchdog is itself a single point of failure.** A second host, or a dead-man check on the
   watchdog, is open work in the [Project tracker](Project-Tracker).
 - A watch host that loses its own network reports `UNKNOWN` and, after `WATCH_BLIND_GRACE`, says so

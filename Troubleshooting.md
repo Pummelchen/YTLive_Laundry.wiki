@@ -20,31 +20,45 @@ off air.
 ## The channel is dark and the streamer itself is unreachable
 
 `bin/status.sh` cannot reach the streamer at all, or you are reading this because the
-[external watchdog](External-Watchdog) emailed you. Either way the problem is the **host**, not the
-stream, and every retry in this project runs on that host — so none of them can help. A Mac that is
-off or asleep cannot re-run anything.
+[external watchdog](External-Watchdog) emailed you. Either way every retry in this project runs on
+that host — so none of them can help while the host is gone. But "gone" has two very different
+causes, and the 2026-09-18 outage was misread as the first one for a day.
 
-**What the 2026-09-18 outage actually was.** The shop stayed open with power and wifi up throughout,
-and the Mac's lid is always shut — it had streamed that way for days. `caffeinate -s` prevents
-system sleep **on AC power only**, and lid-close sleep is a separate assertion that none of those
-flags touch. So losing mains for even an instant sleeps a closed-lid Mac, and nothing wakes it short
-of a human opening the lid. That is why this class needs `disablesleep`, not just `autorestart`.
+**What the 2026-09-18 outage actually was: a transport loss, with the host alive.** The Mac never
+rebooted — `kern.boottime` was still Mon Aug 31 01:55:19 2026 (uptime 19 days), so no panic, no
+forced power-off and no login window, and the console user was `user` with both LaunchAgents loaded.
+It never slept and never ran on battery: a `pmset -g log` window covering 09-12 → 09-19 holds **zero**
+Sleep/Wake lines and **zero** AC/battery transitions. It was awake and logging 640–760 lines per hour
+while it had no DNS (`nodename nor servname provided`) and could not reach the camera on its **own
+LAN** (`192.168.1.3` not answering on 554, no ONVIF responder). The shop's uplink was never the
+problem. Ingest stopped **2026-09-18T10:19:54Z**, the network returned on 09-19 around **05:00Z**, the
+first successor broadcast (`D9kF4Rf9uPU`) went live at **05:46:12Z**, and the current stable
+broadcast `ycAbb2G_Q2U` at **08:06:55Z** — **dark ~19 h 26 m**, not the 10 h 23 m first recorded.
+
+The earlier account — a momentary mains interruption while the lid was shut, after which a closed-lid
+Mac slept on battery — is **falsified by those records**, and the correction matters because no
+`pmset` setting touches a transport failure. This class now has a bottom layer: `bin/net_watch.sh`,
+started by `stream.sh` (see [How it works](How-It-Works)).
 
 Work in this order when you reach the machine:
 
-1. **Look before you touch.** Screen off and it wakes on a keypress or on opening the lid → it was
-   **asleep**: open the lid and it recovers by itself, because `KeepAlive` restarts the stream. Open
-   but clearly hung → hold the power button ~10 s. Nothing at all → press power.
-2. **If it responds at all, collect the evidence BEFORE rebooting** — a reboot destroys the
+1. **Look before you touch, and collect the evidence BEFORE rebooting** — a reboot destroys the
    in-memory half:
 
    ```bash
    cd ~/Downloads/YTLive && git pull
-   bin/forensics.sh --save      # read-only: sleep log, swap, panics, shutdown cause
+   bin/net_watch.sh status      # state, route, resolvers, wired vs wifi, intent vs reality
+   bin/forensics.sh --save      # read-only; the Network section answers this class
+   tail -20 log/net_events.log  # every transport transition and repair action
    ```
 
-   Watch for a battery/AC transition plus a `Sleep` at the outage minute in `pmset -g log`.
-3. **Then close the class permanently:**
+   A linked-but-unusable `169.254` address, a missing route, or a resolver list holding only the
+   router is the signature here. Do not look for a `Sleep` line or a battery transition — the first
+   investigation did, and there was none.
+2. **The repair ladder may already have run.** After three consecutive failed probes, and inside a
+   rate limit, `bin/net_watch.sh` re-asserts DNS, then DHCP, then power-cycles the wireless radio. A
+   future deadline in `log/net_hold` suspends its actions; that is deliberate, not a fault.
+3. **Then close the sleep class permanently** (it is a real class, just not this one):
 
    ```bash
    sudo bin/harden-host.sh --go   # applies, then verifies
@@ -57,10 +71,12 @@ Work in this order when you reach the machine:
    publisher, the token or the camera instead — follow the section below.
 
 The external watchdog runs **off** the streamer and should already have emailed you: a dark alert
-after 15 minutes, or a host-unreachable alert when the channel is unreadable too. If it did not, fix
-the alert path before anything else — a silent watchdog is worse than none. Recovery still needs
-physical access; a UPS on the Mac **and** the router is the only thing that survives a long power
-cut (T-30).
+after 15 minutes, or a host-unreachable alert when the channel is unreadable too. It can also be
+**blind**: when `yt-dlp` is rate-limited the channel read is `unknown`, so no dark alert fires and a
+recovery mail can arrive hours late — its own "blind" mail still goes out after `WATCH_BLIND_GRACE`.
+If nothing arrived, fix the alert path before anything else: a silent watchdog is worse than none.
+Recovery still needs physical access; a UPS on the Mac **and** the router is the only thing that
+survives a real power cut.
 
 ---
 
@@ -232,7 +248,7 @@ tail -20 ~/Library/Logs/YTLive/stream.err.log
 Confirm the tree is not the problem before blaming the host:
 
 ```bash
-tests/run.sh          # 168 checks, no credentials needed
+tests/run.sh          # 326 checks, no credentials needed
 bin/smoke_test.sh     # needs conf/yt_oauth.json; exit 0 means safe to restart
 ```
 

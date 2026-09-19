@@ -123,6 +123,32 @@ reads.
 
 ---
 
+## The transport layer
+
+Every retry above retries the **application**: ffmpeg, ONVIF discovery, the OAuth probe. Not one of
+them ever touched the network interface, which is why the 2026-09-18 outage — DNS and the local link
+lost while the host stayed awake — was outside the reach of all of them. `stream.sh` now starts
+`bin/net_watch.sh` alongside the reader, and it is the missing bottom of the rule "every failure path
+retries".
+
+It probes once every `NET_CHECK_EVERY` (30 s) and classifies the transport as exactly one of
+`OK / NOLINK / NOGW / NOWAN / NODNS`, then — only after `NET_FAIL_SAMPLES` (3) consecutive failures
+and inside a rate limit (`NET_MIN_ACTION_INTERVAL`, `NET_MAX_ACTIONS_PER_HOUR`) — climbs a ladder:
+re-assert DNS → re-assert DHCP → power-cycle the wireless radio. The decision is a pure function of
+the state, the failure count and the rate-limit counters, so the whole escalation policy is tested in
+microseconds without touching a network. It never notifies (that is the
+[external watchdog](External-Watchdog)'s job), never power-cycles a network service, and never
+reorders the service list. Transitions and actions go to `log/net_events.log`, which records
+transitions rather than every probe, so it survives an outage that `stream.log`'s in-place trim would
+erase.
+
+The intent is **LAN primary, Wi-Fi backup**: wired is first in the service order, so it becomes the
+primary path by itself the moment it holds a real lease. `bin/status.sh` prints which interface is
+actually carrying the traffic and warns when that is not the intended primary — right now it does,
+because the wired adapter has no carrier and the traffic is on Wi-Fi.
+
+---
+
 ## Where settings come from
 
 1. **`conf/stream.env`** — every tunable, and the stream key. It is *sourced* by the scripts, not

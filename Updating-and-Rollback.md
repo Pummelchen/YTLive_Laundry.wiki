@@ -10,7 +10,7 @@ rollback is therefore a download, not a dig through git history.
 | Source | How | When to use it |
 |---|---|---|
 | A **release** | [Releases](https://github.com/Pummelchen/YTLive_Laundry/releases) — a `.tar.gz` plus a `.sha256` | you want a known-good, checked version, or you are rolling back |
-| **git** | `git fetch && git checkout v2.2` | you are working on the code |
+| **git** | `git fetch && git checkout v2.4` | you are working on the code |
 
 `VERSION` at the repository root is the only version declaration, and `CHANGELOG.md` is the record
 of what changed. `release.sh` refuses to build a release whose `VERSION` disagrees with its tag.
@@ -20,7 +20,7 @@ Archives never contain:
 - **`conf/stream.env`** — your stream key. Gitignored, never committed.
 - **`conf/yt_oauth.json`** — your OAuth refresh token. Same.
 - **`MP3/`** — the 328 MB music library. It is byte-identical in git at every tag:
-  `git checkout v2.2 -- MP3`, or copy it from your existing install.
+  `git checkout v2.4 -- MP3`, or copy it from your existing install.
 - **`backup/`** — the frozen snapshots of older deployed versions.
 
 They do contain a generated `README-ARCHIVE.txt` explaining all of the above, `LICENSE`, and
@@ -32,7 +32,8 @@ They do contain a generated `README-ARCHIVE.txt` explaining all of the above, `L
 
 | Version | What it is |
 |---|---|
-| **2.3** | host forensics (`bin/forensics.sh`) and a `pmset` hardening you can verify (`bin/harden-host.sh`) — the fix for the 2026-09-18 host loss. **Deploy this.** |
+| **2.4** | the transport layer (`bin/net_watch.sh`) and the corrected record of the 2026-09-18 outage — a transport loss with the host awake, not a power/sleep event. **Deploy this.** |
+| **2.3** | host forensics (`bin/forensics.sh`) and a `pmset` hardening you can verify (`bin/harden-host.sh`). |
 | **2.2** | the external watchdog: it runs off the streamer and emails when the channel goes dark. |
 | **2.1** | the installer fixes — `install.sh` could not complete and installed the wrong `yt-dlp`. First deployed and verified 2026-09-17 04:00 WIB. |
 | **2.0** | the September 2026 audit fixes. |
@@ -100,11 +101,11 @@ writes a temporary FDA-probe plist. None of that is covered by a `cp -a` of the 
 Then unpack and gate the new version **before** starting it:
 
 ```bash
-shasum -a 256 -c YTLive_Laundry-2.2-source.tar.gz.sha256    # must say OK
-tar -xzf YTLive_Laundry-2.2-source.tar.gz -C ~/Downloads/YTLive
+shasum -a 256 -c YTLive_Laundry-2.4-source.tar.gz.sha256    # must say OK
+tar -xzf YTLive_Laundry-2.4-source.tar.gz -C ~/Downloads/YTLive
 
 cd ~/Downloads/YTLive
-tests/run.sh                 # 168 checks, no credentials needed
+tests/run.sh                 # 326 checks, no credentials needed
 bin/smoke_test.sh            # exit 0 = safe to restart
 
 # restore anything you had customised
@@ -132,7 +133,7 @@ cannot be touched — `log/`, `conf/stream.env`, `conf/yt_oauth.json`, `conf/gol
 cd ~/Downloads/YTLive
 cp conf/broadcast_template.json ~/ytlive-backup/
 git fetch --tags origin
-git checkout v2.2
+git checkout v2.4
 cp ~/ytlive-backup/broadcast_template.json conf/
 tests/run.sh && bin/smoke_test.sh
 ./install.sh
@@ -225,7 +226,7 @@ Two warnings specific to going back to **1.0**:
 
 ```bash
 git fetch --tags
-git checkout v2.2            # or v1.0
+git checkout v2.4            # or v1.0
 git status                   # must be clean before you trust it
 ```
 
@@ -237,8 +238,8 @@ git status                   # must be clean before you trust it
 ## Building a release (maintainers)
 
 ```bash
-./release.sh --version 2.2 --tag v2.2                  # dry run: build and verify, upload nothing
-./release.sh --version 2.2 --tag v2.2 --publish --latest
+./release.sh --version 2.4 --tag v2.4                  # dry run: build and verify, upload nothing
+./release.sh --version 2.4 --tag v2.4 --publish --latest
 ```
 
 `release.sh` exports the tagged tree, proves every file hash-matches the tag, runs the syntax gate

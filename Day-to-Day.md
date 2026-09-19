@@ -29,6 +29,33 @@ What each section means:
 | disk | `12 GB free` | below 200 MB the streamer starts warning too |
 | rotation history | `last 10 rotations: all succeeded` | read the last few lines |
 | recordings | `N recordings saved and reviewable, none lost` | a `MISSING` means a segment ran past 12 h and YouTube never archived it |
+| network transport | `transport OK`, traffic on the intended primary | a `WARN` means traffic is not on the intended primary (wired) or the classifier is not `OK`; see the network section |
+
+---
+
+## The network
+
+`bin/status.sh` prints a `=== network transport ===` section and warns when the traffic is not on the
+intended primary — wired first, Wi-Fi as the backup. The streamer also runs its own transport
+watchdog, started by `stream.sh`:
+
+```bash
+bin/net_watch.sh status   # one screen: state, route, resolvers, wired vs wifi, intent vs reality
+bin/net_watch.sh once     # probe once; prints OK/NOLINK/NOGW/NOWAN/NODNS, exit 0 iff OK
+```
+
+It probes every `NET_CHECK_EVERY` (30 s) and, after three consecutive failures and inside a rate
+limit, re-asserts DNS, then DHCP, then power-cycles the wireless radio. It never power-cycles the
+wired service and never reorders the service list. To suspend its actions while you work on the
+machine, write a future epoch deadline:
+
+```bash
+date -v+1H +%s > log/net_hold     # take no action until then
+```
+
+After a network outage, read `log/net_events.log` first: it records every transition and every repair
+action on an append-only timeline that survives an outage longer than `stream.log`'s trim window.
+`log/net_state` holds the last classification.
 
 ---
 
