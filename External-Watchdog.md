@@ -95,6 +95,9 @@ Defaults; every threshold is a setting in `conf/watchdog.env`.
 | Channel `UNKNOWN` | **never** a dark alert |
 | `UNKNOWN` ≥ 45 min (`WATCH_BLIND_GRACE`) | one "the watchdog is blind" email |
 | Heartbeat stale ≥ `WATCH_HEARTBEAT_MAX` (15 min) | a dead-man page even while the channel read is `unknown` — armed, and the streamer pushes every 5 min, so a stale file means the application really did stop |
+| Free disk below `WATCH_DISK_MIN_MB` (2 GB) | one "streamer disk low" email, **even while the stream is perfectly live**, then a reminder every 6 h — the figure rides in the same 5-minute push, and the floor sits above the streamer's own `DISK_LOW_MB` (1 GB) so its housekeeping trims first |
+| Disk back above the floor | one "disk is back above the floor" email |
+| Disk figure missing or the push stale | silence — an old number would page about a disk that may be fine now |
 | Host gone **and** channel unreadable ≥ 15 min | treated as an outage, attributed to the host |
 | Host absent from the tailnet but channel verified live | silence — the stream is fine |
 
@@ -118,6 +121,14 @@ systemctl status ytlive-watchdog
 ```
 
 `once` and `run` share their state, so running `once` by hand does not reset an active outage.
+
+**The first line of `status` says which build the host is running** (`watchdog : version 2.7`),
+stamped by `bin/watchdog-install.sh` from the tree it installed; an install made before 2.7 or by
+hand reports `unknown`. Check it after every release: the watchdog and the streamer are **separate
+installs** (`bin/watchdog-install.sh --start` here, `bin/deploy-release.sh` there), and on
+2026-09-19 this host was found running a **pre-2.4** watchdog with no heartbeat code at all while
+the streamer's deploy said `DEPLOY COMPLETE`. The same applies to the listener:
+`systemctl restart ytlive-heartbeat` after replacing `bin/yt_heartbeat.py`.
 
 Everything it writes lives under `WATCH_STATE_DIR` — `/var/ytlive-watchdog` in the current
 deployment — and **never** in the repository:
