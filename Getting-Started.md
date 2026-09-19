@@ -159,7 +159,7 @@ You are looking for `PREPARE:` **before** `publisher up`, and then `LIVE:`.
 ## 6. Before you ever restart it
 
 ```bash
-tests/run.sh          # 627 checks; needs no camera, network, ffmpeg or credentials
+tests/run.sh          # 701 checks; needs no camera, network, ffmpeg or credentials
 bin/smoke_test.sh     # syntax/AST plus the real API commands and prepare --dry-run
 ```
 

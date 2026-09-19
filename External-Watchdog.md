@@ -122,9 +122,11 @@ systemctl status ytlive-watchdog
 
 `once` and `run` share their state, so running `once` by hand does not reset an active outage.
 
-**The first line of `status` says which build the host is running** (`watchdog : version 2.7`),
+**The first line of `status` says which build the host is running** (`watchdog : version 2.9`),
 stamped by `bin/watchdog-install.sh` from the tree it installed; an install made before 2.7 or by
-hand reports `unknown`. Check it after every release: the watchdog and the streamer are **separate
+hand reports `unknown`. The host line beside it reads `live  online now` when the streamer is up —
+Tailscale reports Go's zero time for an online peer, so a date there would be a lie (`2.8` fixed a
+page that printed `last seen 1-01-01` for a perfectly healthy streamer). Check it after every release: the watchdog and the streamer are **separate
 installs** (`bin/watchdog-install.sh --start` here, `bin/deploy-release.sh` there), and on
 2026-09-19 this host was found running a **pre-2.4** watchdog with no heartbeat code at all while
 the streamer's deploy said `DEPLOY COMPLETE`. The same applies to the listener:

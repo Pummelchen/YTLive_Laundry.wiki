@@ -23,8 +23,10 @@ What each section means:
 | launchd jobs | both `com.user.cctv-stream` and `com.user.cctv-monitor` running | a job that is "loaded but not running" will be restarted by launchd; one that is not loaded needs `launchctl load -w` |
 | publisher | `pushing to YouTube (frame 1234 -> 1268)` | a stuck counter means `ffmpeg` is alive but nothing is coming from the camera — see [Troubleshooting](Troubleshooting) |
 | watchdog heartbeat | `checked 12s ago, last status: OK` | older than 600 s means the watchdog is hung and the streamer will restart it |
+| host hardening | `harden-host.sh --check` prints `PASS SleepDisabled`, `N/A autorestart` and `NOTE`/`PASS` for the sudoers rule | an `N/A` is this hardware's limit (`autorestart` is unsupported), a `FAIL` on the rule means `sudo bin/harden-host.sh --go` has not been run |
 | OAuth token | `"probe": "LIVE"` | `DEAD` means no rotation until `bin/yt_api.py auth` |
 | YouTube says | `"status": "LIVE"` | `OFFLINE` on a running streamer is the thing the watchdog exists to fix |
+| ingest health | `OK  {"status": "GOOD" ...}` — YouTube's own verdict on the ingest | a `WARN` with `ADVISORY` is a note, not a fault: the audio bitrate is deliberately 384 kbps against YouTube's recommended 128 (the page says so). A `FAIL` is YouTube reporting an `error`-severity ingest issue — the reason is quoted verbatim |
 | camera | `192.168.1.3:554 reachable` | the stream shows the filler still; see the camera section below |
 | disk | `12 GB free` | below 200 MB the streamer starts warning too |
 | rotation history | `last 10 rotations: all succeeded` | read the last few lines |
