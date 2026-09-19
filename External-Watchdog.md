@@ -47,14 +47,26 @@ threshold sits well above that.
 
 1. **The channel, through two independent readers.** The primary is `yt-dlp`, using the same
    `OFFLINE_SIGNS` logic as the streamer's own `bin/yt_check.py`. The second fetches the channel's
-   `/live` page over plain HTTPS (`urllib` — no yt-dlp, no cookies, no API key) and trusts the page's
-   own `isLiveNow` flag. They are combined: either reader saying `live` is live, both saying `offline`
-   is offline, anything else is `unknown`. The second reader exists because one can be blinded: on
-   2026-09-18 a `yt-dlp` rate limit left the watchdog blind, its recovery mail arrived **5 h 21 m
-   after** the channel had actually recovered, and its `DARK for 11 h 05 m` reminder went out 57
-   seconds *before* the recovery. A page without the `isLiveNow` marker (a consent wall, a bot check,
-   a markup change) is `unknown`, never `offline`, so the second reader degrades rather than lying.
-   `WATCH_HTTP=0` falls back to the `yt-dlp` reader alone.
+   `/live` page over plain HTTPS (`urllib` — no yt-dlp, no cookie session, no API key) and decides
+   from the page's SHAPE. They are combined: either reader saying `live` is live, both saying
+   `offline` is offline, anything else is `unknown`. The second reader exists because one can be
+   blinded: on 2026-09-18 a `yt-dlp` rate limit left the watchdog blind, its recovery mail arrived
+   **5 h 21 m after** the channel had actually recovered, and its `DARK for 11 h 05 m` reminder went
+   out 57 seconds *before* the recovery.
+
+   **The shapes, measured 2026-09-20:** a live channel is served a *video page*
+   (`"isLive":true` inside `videoViewCountRenderer`, `liveIndicatorText`, `videoDetails`,
+   `playabilityStatus`); a channel that is not broadcasting is served its *channel page* for `/live`
+   (`channelMetadataRenderer`, canonical `/channel/UC…`, none of the video keys). The reader accepts
+   the old `isLiveNow` markers too, sends a consent cookie (`SOCS=CAI`) and a pinned
+   `Accept-Language`, and requires the **channel-page shape** for `offline` — not merely the absence
+   of a live marker. Anything fitting neither shape (a consent wall, a bot check, a further markup
+   change, an error) is `unknown`, never `offline`, because a false offline would page for a healthy
+   stream. `WATCH_HTTP=0` falls back to the `yt-dlp` reader alone.
+
+   **Why this was rewritten on 2026-09-20:** the single `isLiveNow` marker stopped being served, so
+   both readers were blind at once and the watchdog emailed "the watchdog is blind" for hours — a
+   true alarm, since while it lasts nothing watches the channel.
 2. **The streamer host**, via `tailscale status --json`. This is what turns "dark" into a
    diagnosis — host gone means power or network; host up means publisher, token or camera — and it
    cannot be blinded by a YouTube change the way the channel readers can.
@@ -196,9 +208,17 @@ nothing, set `WATCH_ALERT_MODE="file"` or `"stdout"`.
 - **Do not co-locate it on the streamer.** A watchdog that dies with the thing it watches is not a
   watchdog; hosted on `ternak-macbook` it could not have sent anything during the whole 2026-09-18
   outage.
-- **The second channel reader is a second opinion, not ground truth.** It trusts the page's own
-  `isLiveNow` marker, so a consent wall, a bot check or a markup change is `unknown` — it degrades
-  instead of guessing, and `UNKNOWN` still never pages.
+- **YouTube bot-checks `yt-dlp` from this host's address.** Measured 2026-09-20: on `deltasona`
+  the primary reader is answered with *"Sign in to confirm you're not a bot"*, while the identical
+  command on the streamer resolves the channel (`Fo0bJ7V28zU|True`). The block is the VPS address,
+  not the channel, and it means the channel signal currently rests on the HTTP reader alone — which
+  is why that reader now demands positive evidence in both directions. The robust fix is a
+  read-only YouTube API credential on this host, and that is a credential-direction decision for
+  the operator, not a change to make quietly.
+- **The second channel reader is a second opinion, not ground truth.** It decides from the page's
+  shape, so a consent wall, a bot check or a further markup change is `unknown` — it degrades
+  instead of guessing, and `UNKNOWN` still never pages (though it does email "blind" after
+  `WATCH_BLIND_GRACE`, which is how the 2026-09-20 blindness surfaced at all).
 - **The heartbeat's limits.** The streamer has to be able to reach this host, so a network partition
   looks like a dead application until the pushes resume (that is intended: an unreachable streamer is
   not a healthy one). Arming is ordered — the watchdog must only point `WATCH_HEARTBEAT` at the state
