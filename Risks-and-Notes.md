@@ -1,6 +1,6 @@
 # Risks and notes
 
-Context the [Project tracker](Project-Tracker) deliberately does not carry: recorded incidents and
+Context this page carries because nothing else does: recorded incidents and
 decisions that were accepted rather than fixed. Nothing here is open work.
 
 ## The 2026-09-18 transport loss
