@@ -7,7 +7,7 @@ fixed optical property of the lens — no camera setting changes it, and it does
 **We know exactly how to fix it, and we are not doing it yet.** The streamer — an Intel
 Core i5-5250U from 2015 with 2 physical cores — has no CPU to spare, and the correction is a
 serial, single-threaded step in the live filter chain. This page records the whole finding so the
-work can be picked up the day the CCTV Mac is replaced. Tracked as **T-24** (delayed).
+work can be picked up the day the CCTV Mac is replaced. Deferred until the CCTV Mac is replaced; recorded here rather than in a tracker.
 
 ---
 
@@ -107,4 +107,4 @@ apply the filter above at several `k1` values. Do not open a second RTSP connect
 do it, as a cheap camera can cap concurrent sessions and dropping the reader glitches the broadcast;
 take the frame from the YouTube side instead.
 
-**See also:** [How it works](How-It-Works) · [Project tracker](Project-Tracker)
+**See also:** [How it works](How-It-Works)

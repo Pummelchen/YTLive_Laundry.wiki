@@ -30,7 +30,7 @@ and rewrites its own config when it moves.
 ```bash
 mkdir -p ~/Downloads/YTLive
 cd ~/Downloads/YTLive
-# either clone, or unpack a release archive (see Updating-and-Rollback)
+# clone the repository
 ./install.sh
 ```
 

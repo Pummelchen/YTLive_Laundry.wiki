@@ -133,7 +133,7 @@ Useful ones:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `ROTATE_HOURS` + `ROTATE_MINUTES` | `8` + `3` | the cut period. 8h03m so the *saved recording* clears 8 h; YouTube will not archive a stream past 12 h |
+| `ROTATE_HOURS` + `ROTATE_MINUTES` | `8` + `3` | the cut period. 8h10m so the *saved recording* clears 8 h; YouTube will not archive a stream past 12 h |
 | `MODE` | `crop` | `crop` streams the top panel of the camera's 3-up composite; `encode` letterboxes the whole tall frame |
 | `ENC_BITRATE` | `6800k` | upload bitrate for the publisher's `h264_videotoolbox` encode |
 | `OUT_FPS` | `30` | output frame rate (the camera delivers ~14 fps, so frames are duplicated) |

@@ -1,6 +1,6 @@
 # YTLive Laundry — operator's guide
 
-A shop CCTV camera in Bengkong, Batam, streamed 24/7 to YouTube from a Mac, cut every 8h03m so each
+A shop CCTV camera in Bengkong, Batam, streamed 24/7 to YouTube from a Mac, cut every 8h10m so each
 segment is archived as a watchable recording instead of being lost past YouTube's 12-hour limit.
 
 **Live channel:** <https://www.youtube.com/@ternaklaundrybengkong> ·
@@ -20,13 +20,15 @@ cd ~/Downloads/YTLive && ./install.sh
 # 2. put your stream key in conf/stream.env, then authorise the YouTube API
 bin/yt_api.py auth
 
-# 3. start both jobs, and check
+# 3. start the jobs, and check
 launchctl load -w ~/Library/LaunchAgents/com.user.cctv-stream.plist
+launchctl load -w ~/Library/LaunchAgents/com.user.cctv-vertical.plist
 launchctl load -w ~/Library/LaunchAgents/com.user.cctv-monitor.plist
+launchctl load -w ~/Library/LaunchAgents/com.user.cctv-camscan.plist
 bin/status.sh
 ```
 
-Both jobs are required. `bin/status.sh` is the single place that answers **"is it healthy"** — run
+All four jobs are required. `bin/status.sh` is the single place that answers **"is it healthy"** — run
 it first whenever anything looks wrong.
 
 ---
@@ -37,18 +39,16 @@ it first whenever anything looks wrong.
 |---|---|
 | **[Getting started](Getting-Started)** | you are installing for the first time, or setting up the credentials |
 | **[Day-to-day](Day-to-Day)** | you want the commands: health, logs, forcing a rotation, changing settings, camera tools |
-| **[How it works](How-It-Works)** | you want to understand the two processes, the 8h03m cut, and what needs the API |
+| **[How it works](How-It-Works)** | you want to understand the two processes, the 8h10m cut, and what needs the API |
 | **[Lens correction](Lens-Correction)** | you are wondering why the borders curve, or you have just replaced the CCTV Mac |
 | **[Troubleshooting](Troubleshooting)** | the channel is dark, the picture is frozen, a rotation was refused, a recording is missing |
-| **[Updating and rollback](Updating-and-Rollback)** | you are deploying a new version or going back to an older one |
 | **[External watchdog](External-Watchdog)** | you want to know what emails you when the channel goes dark, and how it decides |
-| **[Project tracker](Project-Tracker)** | you want to know what is still open and what still needs a human |
 
 ---
 
 ## Three things that surprise people
 
-**1. The YouTube Data API is not optional.** Every 8h03m the project must **create and bind the next
+**1. The YouTube Data API is not optional.** Every 8h10m the project must **create and bind the next
 broadcast** before ingest starts. YouTube retired automatic broadcast creation in 2020, and it was
 proven here in September 2026: six minutes of clean ingest against a dark channel produces nothing.
 What YouTube *does* do by itself is stop the old broadcast and save the recording. So with a dead
@@ -72,7 +72,7 @@ hop, precisely so a camera dropout never tears down the stream. The publisher ke
 ## Before you restart anything
 
 ```bash
-tests/run.sh           # 738 checks; no camera, network, ffmpeg or credentials needed
+tests/run.sh           # 800+ checks; no camera, network, ffmpeg or credentials needed
 bin/smoke_test.sh      # exit 0 means it is safe to restart
 ```
 
@@ -87,7 +87,8 @@ Both of this project's outages came from editing a path and validating everythin
       bin/                         the scripts you run
       conf/stream.env              your settings and stream key  (gitignored)
       conf/yt_oauth.json           your OAuth token              (gitignored)
-      conf/broadcast_template.json the enforced broadcast reference
+      conf/broadcast_template.json the enforced broadcast reference (16:9)
+      conf/vertical_template.json  the 9:16 overrides (title only; inherits the above)
       conf/playlist.txt            the shuffled music order
       MP3/                         the music library
       log/                         runtime state and logs

@@ -33,13 +33,13 @@ only the music track. That is a privacy decision, not a limitation.
 
 ---
 
-## The 8h03m rotation
+## The 8h10m rotation
 
 YouTube only archives a live stream of **less than 12 hours**; past that, the recording may not be
 captured at all. So every `ROTATE_HOURS` + `ROTATE_MINUTES` (8 h 03 m) the publisher is stopped, the
 broadcast closes and is saved as a recording, and a new broadcast is started under a new URL.
 
-**Why 8h03m and not 8h.** Cutting at exactly 8 h produced recordings *just under* 8 hours, because
+**Why 8h10m and not 8h.** Cutting at exactly 8 h produced recordings *just under* 8 hours, because
 YouTube loses time turning a live stream into a video (measured over five broadcasts: 0.6 to 2.3
 minutes). The extra three minutes put the saved recording a little over 8 h instead of a little
 under, and still leave nearly four hours of margin inside the 12 h limit.
@@ -61,7 +61,7 @@ because it is set to auto-start. Getting this backwards cost 19 minutes of dark 
 In the log, this is `PREPARE:` appearing **before** `publisher up`.
 
 Expect about five minutes of downtime per rotation: ~3 minutes of deliberate silence plus YouTube's
-bring-up. The last 25 recordings measured 8h01m–8h03m each, with a start-to-start cycle of about
+bring-up. The last 25 recordings measured 8h01m–8h10m each, with a start-to-start cycle of about
 8 h 08 m.
 
 ---

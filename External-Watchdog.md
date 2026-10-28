@@ -24,7 +24,7 @@ The channel stayed dark for **~19 h 26 m** and nothing said anything, because th
 **"no notifications — every failure path retries"**. The rule is right for the failures the streamer
 can retry; it is helpless for the one class it cannot reach: **the transport and the host**. The
 off-host watchdog closes exactly that hole, which is why it is the deliberate, documented exception to
-the no-notifications rule (see the [Project tracker](Project-Tracker)).
+the no-notifications rule.
 
 The facts its thresholds were set against:
 
@@ -141,7 +141,7 @@ stamped by `bin/watchdog-install.sh` from the tree it installed; an install made
 hand reports `unknown`. The host line beside it reads `live  online now` when the streamer is up —
 Tailscale reports Go's zero time for an online peer, so a date there would be a lie (`2.8` fixed a
 page that printed `last seen 1-01-01` for a perfectly healthy streamer). Check it after every release: the watchdog and the streamer are **separate
-installs** (`bin/watchdog-install.sh --start` here, `bin/deploy-release.sh` there), and on
+installs** (`bin/watchdog-install.sh --start` here, `bin/deploy-release.sh --tag <tag>` there - a tag you create deliberately; none are published), and on
 2026-09-19 this host was found running a **pre-2.4** watchdog with no heartbeat code at all while
 the streamer's deploy said `DEPLOY COMPLETE`. The same applies to the listener:
 `systemctl restart ytlive-heartbeat` after replacing `bin/yt_heartbeat.py`.
@@ -232,11 +232,11 @@ nothing, set `WATCH_ALERT_MODE="file"` or `"stdout"`.
   is a real page for a healthy stream. The tracked `conf/watchdog.env.example` therefore ships it
   empty, while a wired install sets it in the live `watchdog.env`.
 - **One watchdog is itself a single point of failure.** A second host, or a dead-man check on the
-  watchdog, is open work in the [Project tracker](Project-Tracker).
+  watchdog, is discussed in [Risks and notes](Risks-and-Notes).
 - A watch host that loses its own network reports `UNKNOWN` and, after `WATCH_BLIND_GRACE`, says so
   rather than inventing an outage.
 
 ---
 
 Next: **[Troubleshooting](Troubleshooting)** for what to do when an alert arrives, and the
-[Project tracker](Project-Tracker) for what still needs a human.
+[Risks and notes](Risks-and-Notes) for what still needs a human.
