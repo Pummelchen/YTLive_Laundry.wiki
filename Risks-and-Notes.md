@@ -6,7 +6,7 @@ decisions that were accepted rather than fixed. Nothing here is open work.
 ## The 2026-09-18 transport loss
 
 At **10:19:54Z** the streamer `ternak-macbook` lost its network — DNS and its own LAN — 5 h 14 m into
-an 8 h 03 m segment (last broadcast `3Cnxr6fTrWk`; Tailscale's last contact `10:20:00Z`). The shop's
+an 8 h 10 m segment (last broadcast `3Cnxr6fTrWk`; Tailscale's last contact `10:20:00Z`). The shop's
 own uplink stayed up — its public egress IP answered ICMP 10/10 at ~5 ms — so this was **not an ISP
 outage**. It was recorded for a day as **host loss**: a momentary mains interruption while the lid was
 shut, after which a closed-lid Mac slept on battery and nothing woke it. The machine's own records

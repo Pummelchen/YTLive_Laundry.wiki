@@ -63,8 +63,8 @@ published app still works for its own account behind one click-past warning. Do 
 verification. See [Getting started](Getting-Started).
 
 **3. A frozen picture is a camera problem.** The camera and YouTube are separated by a local UDP
-hop, precisely so a camera dropout never tears down the stream. The publisher keeps sending a real
-30 fps stream with the last good frame held over the top. Restarting things will not fix a camera;
+hop, precisely so a camera dropout never tears down the stream. The publisher keeps sending a
+constant-frame-rate stream with the last good frame held over the top. Restarting things will not fix a camera;
 [Troubleshooting](Troubleshooting) tells you what to check.
 
 ---

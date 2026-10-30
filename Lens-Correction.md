@@ -57,7 +57,8 @@ This is optics, not a limitation of the filter — every lens-correction tool do
 
 ## Why it is deferred: CPU
 
-Every figure below is measured at 1080p/30 fps, single-threaded:
+Every figure below is measured at 1080p/30 fps, single-threaded (the feed now runs 20 fps; the
+per-frame costs are what matter):
 
 | Filter | ms per frame | already running? |
 |---|---|---|

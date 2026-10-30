@@ -112,7 +112,7 @@ between attempts. If it has been dark for longer than that, the API is the probl
 ## The picture is frozen on the last frame
 
 The two-process design means a camera dropout **never** tears down the YouTube session: the reader
-dies and restarts freely, and the publisher keeps sending a genuine 30 fps stream with the last good
+dies and restarts freely, and the publisher keeps sending a constant-frame-rate stream with the last good
 frame held over the top. So a frozen picture is a camera problem, not a YouTube one.
 
 ```bash
@@ -248,7 +248,7 @@ tail -20 ~/Library/Logs/YTLive/stream.err.log
 Confirm the tree is not the problem before blaming the host:
 
 ```bash
-tests/run.sh          # 738 checks, no credentials needed
+tests/run.sh          # 856 checks, no credentials needed
 bin/smoke_test.sh     # needs conf/yt_oauth.json; exit 0 means safe to restart
 ```
 

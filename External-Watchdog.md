@@ -14,7 +14,7 @@ This page is the operator's view of it.
 ## Why it exists
 
 On **2026-09-18** the streamer `ternak-macbook` lost its network at `10:19:54Z`, 5 h 14 m into an
-8 h 03 m segment. The publisher's own watchdog, the monitor, `stream.sh`'s retry loops and launchd's
+8 h 10 m segment. The publisher's own watchdog, the monitor, `stream.sh`'s retry loops and launchd's
 `KeepAlive` all behaved correctly — and all were useless. The host was **awake and logging** the whole
 time (no reboot, no sleep, no battery transition) but had lost **DNS and its own LAN**, so nothing on
 it could reach anything. Every retry in the project retried the application layer and none of them

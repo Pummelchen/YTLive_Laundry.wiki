@@ -25,7 +25,9 @@ Three consequences worth remembering:
 - A **frozen picture is a camera problem**, not a YouTube one. See [Troubleshooting](Troubleshooting).
 - The publisher is the process that matters for the channel. Restarting it *does* drop the RTMP
   session briefly.
-- The output is 30 fps regardless of the camera's ~14 fps, by duplicating frames. Motion judder is
+- The 16:9 output is a constant 20 fps regardless of the camera's ~14 fps, by duplicating frames.
+  (30 fps was the old target; on this 2015 i5 it could not be sustained with the denoise, and the
+  publisher's media clock slipped behind wall time. 20 fps holds 1x and ~7 Mbps.) Motion judder is
   unchanged; the stream is genuinely constant-frame-rate, which is what YouTube wants.
 
 The camera's own audio is never streamed — the reader discards it with `-an` and the publisher maps
@@ -33,16 +35,39 @@ only the music track. That is a privacy decision, not a limitation.
 
 ---
 
+## The 9:16 Shorts feed
+
+The channel runs a second, independent broadcast for the Shorts feed: its own liveStream and
+stream key (`conf/vertical.env`), its own supervisor (`com.user.cctv-vertical`), its own slate.
+It reads the same single camera session through the reader's second UDP port — the camera is
+never opened twice.
+
+The canvas is 720x1280: two thirds of a 9:16 frame is black letterbox, so 1080x1920 cost 2.25x
+the pixels for the same visible picture. The template's `VERT_SIZE` drives both the encoder and
+the offline card.
+
+Rotation is a switch. `VERT_ROTATE=yes` (the default) makes it follow the 16:9 clock
+(`log/broadcast_started`) so both feeds cut together. This box runs `VERT_ROTATE=no`: the
+Shorts keeps ONE broadcast for as long as it runs, which is what "never stops" needs. YouTube
+stops archiving a broadcast at 12 h, so that recording is lost past the limit while the stream
+continues — the deliberate trade.
+
+The settings (title aside) are inherited from the 16:9 reference through
+`conf/vertical_template.json` + `_inherit`, resolved at load time, so a tag or description
+change on the main feed reaches the Shorts without copying anything.
+
+---
+
 ## The 8h10m rotation
 
 YouTube only archives a live stream of **less than 12 hours**; past that, the recording may not be
-captured at all. So every `ROTATE_HOURS` + `ROTATE_MINUTES` (8 h 03 m) the publisher is stopped, the
+captured at all. So every `ROTATE_HOURS` + `ROTATE_MINUTES` (8 h 10 m) the publisher is stopped, the
 broadcast closes and is saved as a recording, and a new broadcast is started under a new URL.
 
 **Why 8h10m and not 8h.** Cutting at exactly 8 h produced recordings *just under* 8 hours, because
 YouTube loses time turning a live stream into a video (measured over five broadcasts: 0.6 to 2.3
-minutes). The extra three minutes put the saved recording a little over 8 h instead of a little
-under, and still leave nearly four hours of margin inside the 12 h limit.
+minutes). The ten-minute margin puts the saved recording clearly over 8 h instead of a little under,
+and still leaves nearly four hours inside the 12 h limit.
 
 The rotation clock follows the **broadcast**, not the process. Restarting the streamer does not
 hand the running broadcast another eight hours — which it used to, producing a 12 h 08 m broadcast

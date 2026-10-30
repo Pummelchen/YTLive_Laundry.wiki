@@ -35,11 +35,13 @@ cd ~/Downloads/YTLive
 ```
 
 `install.sh` downloads static `ffmpeg`/`ffprobe` into `~/.local/bin`, installs `yt-dlp` with pip,
-puts `~/.local/bin` on your `PATH`, rebuilds the music playlist, and writes two LaunchAgents. It
-needs no `sudo`, and it is safe to re-run.
+puts `~/.local/bin` on your `PATH`, rebuilds the music playlist, and writes four LaunchAgents
+(16:9 stream, 9:16 Shorts, monitor, camera scanner). It needs no `sudo`, and it is safe to re-run.
 
-It also **creates `conf/stream.env` from the example if it is missing** — a fresh clone has none,
-because that file holds the stream key and is gitignored. It installs but does not start.
+It also **creates `conf/stream.env` and `conf/vertical.env` from their examples if missing** — a
+fresh clone has neither, because both hold stream keys and are gitignored. The Shorts config
+ships disabled (`VERT_ENABLED="no"`), so the second feed stays off until its key is pasted in.
+It installs but does not start.
 
 Then grant Full Disk Access, which you must do by hand once:
 
@@ -159,7 +161,7 @@ You are looking for `PREPARE:` **before** `publisher up`, and then `LIVE:`.
 ## 6. Before you ever restart it
 
 ```bash
-tests/run.sh          # 738 checks; needs no camera, network, ffmpeg or credentials
+tests/run.sh          # 856 checks; needs no camera, network, ffmpeg or credentials
 bin/smoke_test.sh     # syntax/AST plus the real API commands and prepare --dry-run
 ```
 
