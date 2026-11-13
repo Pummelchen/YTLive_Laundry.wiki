@@ -136,6 +136,28 @@ problem, expect those restarts in the log and ignore them.
 
 ---
 
+## The 16:9 is live but the Shorts is dark
+
+Two feeds, two broadcasts: the Shorts can be dark while the main channel is fine.
+
+```bash
+tail -30 log/vertical.log
+bin/status.sh          # the Shorts appears as a job (com.user.cctv-vertical) and in the watchguard verdict
+```
+
+`OFFLINE` with ingest `active` in the log means **no broadcast is bound to the vertical stream**,
+and nothing automatic repairs that below 2.12 — the watchguard observes the vertical, it does not
+re-create it. Run `ensure-live` scoped to the Shorts' own key (`conf/vertical.env`), then restart
+`com.user.cctv-vertical` so it adopts the broadcast it finds.
+
+**Why this could last 18 minutes on 2026-11-13:** `log/vertical.live_ok` names the broadcast the API
+last confirmed, and the 60-second liveness poll is skipped while that id matches `log/vertical.broadcast`.
+A power cut that stops the broadcast from outside leaves the id matching a dead broadcast, so the
+poll never ran again. **2.12 clears the confirmation on every publisher start**; on an older checkout,
+`rm -f log/vertical.live_ok` and the next poll repairs it within a minute.
+
+---
+
 ## The picture is black or wrong
 
 ```bash

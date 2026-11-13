@@ -22,14 +22,16 @@ bin/yt_api.py auth
 
 # 3. start the jobs, and check
 launchctl load -w ~/Library/LaunchAgents/com.user.cctv-stream.plist
-launchctl load -w ~/Library/LaunchAgents/com.user.cctv-vertical.plist
+launchctl load -w ~/Library/LaunchAgents/com.user.cctv-watchguard.plist
 launchctl load -w ~/Library/LaunchAgents/com.user.cctv-monitor.plist
 launchctl load -w ~/Library/LaunchAgents/com.user.cctv-camscan.plist
+# the Shorts feed is OPTIONAL and OFF since 2026-11-13 - see Day-to-day before loading it
 bin/status.sh
 ```
 
-All four jobs are required. `bin/status.sh` is the single place that answers **"is it healthy"** — run
-it first whenever anything looks wrong.
+Four jobs are required (stream, watchguard, monitor, camscan); the fifth, `com.user.cctv-vertical`,
+is the Shorts feed and is switched off at present. `bin/status.sh` is the single place that answers
+**"is it healthy"** — run it first whenever anything looks wrong.
 
 ---
 
@@ -72,7 +74,7 @@ constant-frame-rate stream with the last good frame held over the top. Restartin
 ## Before you restart anything
 
 ```bash
-tests/run.sh           # 998 checks; no camera, network, ffmpeg or credentials needed
+tests/run.sh           # 977 checks; no camera, network, ffmpeg or credentials needed
 bin/smoke_test.sh      # exit 0 means it is safe to restart
 ```
 

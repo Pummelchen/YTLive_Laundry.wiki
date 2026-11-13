@@ -56,3 +56,24 @@ caption, overlay or title card on either feed needs an explicit instruction from
 recorded in `AGENTS.md` or `CHANGELOG.md` — never an inference from an earlier session's prose. The
 regression test (`tests/t17`) fails if either card draws text, and it is the one check in the suite
 that guards content rather than behaviour.
+
+## 2026-11-13 — a camera off the LAN, a six-minute power cut, and a silent watchdog
+
+On 2026-11-13 the camera left the LAN at **07:14 WIB** (no ARP, no ping, no listener on 554 or on
+the ONVIF port anywhere in `192.168.1.0/24`) and came back at **09:09 WIB on a new address**,
+`192.168.1.22`. In between, at **08:49**, the shop lost mains power for about six minutes: the
+router went with it, the MacBook rode it out on its battery, the channel was dark **08:51 -> 09:02**,
+and YouTube saved the segment it closed. The transport watchdog brought the network back by itself.
+
+Two things from that morning belong here rather than in a task list:
+
+- **The Shorts stayed dark for 18 minutes after everything else recovered** because
+  `log/vertical.live_ok` still named the broadcast YouTube had stopped — the liveness poll is
+  skipped while that id matches, so it never re-asked. Fixed in 2.12: a publisher start clears the
+  confirmation. The full sequence is in the repository's `docs/2026-11-13-outage.md`.
+- **The off-host watchdog sends no email by operator decision.** It runs with
+  `WATCH_ALERT_MODE="file"`: every signal is evaluated and the message it *would* send is written to
+  `/var/ytlive-watchdog/alerts/*.eml`, and nothing leaves the host. That is deliberate — do not
+  "restore" the mail path without being asked. The consequence for an operator is blunt: **silence
+  from the watchdog host is not evidence that the channel is fine.** `yt_watchdog.py status` is the
+  only way to read what it decides.

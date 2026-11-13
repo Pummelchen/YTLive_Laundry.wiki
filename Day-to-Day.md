@@ -174,6 +174,26 @@ so, the same broadcast usually carries on.
 While it is stopped, do not leave the watchdog running — it will try to bring the channel back.
 Stop both, or stop only the streamer and accept the watchdog's `ensure-live` attempts.
 
+### The Shorts feed is off, and switching it back on
+
+`com.user.cctv-vertical` is **unloaded since 2026-11-13** ("until further notice") and
+`conf/vertical.env` says `VERT_ENABLED="no"`. Off is deliberately two steps, because either one
+alone is not enough:
+
+```bash
+sed -i '' 's/^VERT_ENABLED=.*/VERT_ENABLED="no"/' ~/Downloads/YTLive/conf/vertical.env
+launchctl unload -w ~/Library/LaunchAgents/com.user.cctv-vertical.plist
+```
+
+Switched off this way, nothing brings it back: `bin/vertical.sh` exits on the config, the
+watchguard's recovery pass skips the label, and `install.sh --start` leaves the agent out of its
+list. **A missing `com.user.cctv-vertical` is not a fault to repair** — read the config before
+loading it, or you will silently reverse the decision. To switch it back on, reverse both steps
+(`VERT_ENABLED="yes"`, `launchctl load -w …`); the feed prepares its own broadcast on start.
+
+Stopping it ends the ingest, so YouTube closes the Shorts broadcast within seconds and saves that
+segment's recording, exactly like a rotation.
+
 ---
 
 ## The YouTube API commands

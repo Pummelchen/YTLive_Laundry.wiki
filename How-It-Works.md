@@ -46,6 +46,11 @@ camera by itself on the next probe that answers.
 
 ## The 9:16 Shorts feed
 
+> **Switched off since 2026-11-13, "until further notice"**: `conf/vertical.env` says
+> `VERT_ENABLED="no"` and `com.user.cctv-vertical` is unloaded. Everything below is the feed as
+> built — the code and its tests are still there, and Day-to-day has the two steps that bring it
+> back. A missing Shorts agent is not a fault; do not "repair" it without reading the config.
+
 The channel runs a second, independent broadcast for the Shorts feed: its own liveStream and
 stream key (`conf/vertical.env`), its own supervisor (`com.user.cctv-vertical`), its own slate.
 It reads the same single camera session through the reader's second UDP port — the camera is

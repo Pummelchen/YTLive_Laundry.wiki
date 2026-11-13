@@ -189,6 +189,14 @@ ships no zsh. It has been run against the real host, and each of these is a bug 
 
 ## Configuring the email path
 
+> **On the live host, email is switched OFF by operator decision.** `conf/watchdog.env` there says
+> `WATCH_ALERT_MODE="file"`: every signal is still evaluated on every pass and the message it *would*
+> send is written to `/var/ytlive-watchdog/alerts/*.eml`, but nothing leaves the host. The tracked
+> template ships `smtp`, because that is what a fresh install should do — the live difference is
+> deliberate, not a forgotten test setting (2026-11-13: a session "restored" it and the operator asked
+> for it off within the minute). The operator's consequence, stated plainly: **silence from this host
+> is not evidence that the channel is fine.** Read `yt_watchdog.py status` instead.
+
 Delivery is **Gmail SMTP submission** — `smtp.gmail.com` on port `587` with STARTTLS — using a
 Google **app password**. Gmail enforces SPF or DKIM on every sender and rejects unauthenticated
 direct-to-MX from a VPS (`550 5.7.26`, verified here on 2026-09-18), so submission is the
