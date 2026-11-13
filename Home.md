@@ -72,7 +72,7 @@ constant-frame-rate stream with the last good frame held over the top. Restartin
 ## Before you restart anything
 
 ```bash
-tests/run.sh           # 800+ checks; no camera, network, ffmpeg or credentials needed
+tests/run.sh           # 998 checks; no camera, network, ffmpeg or credentials needed
 bin/smoke_test.sh      # exit 0 means it is safe to restart
 ```
 

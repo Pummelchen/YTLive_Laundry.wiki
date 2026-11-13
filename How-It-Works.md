@@ -33,6 +33,15 @@ Three consequences worth remembering:
 The camera's own audio is never streamed — the reader discards it with `-an` and the publisher maps
 only the music track. That is a privacy decision, not a limitation.
 
+### When the camera is gone: a still, and no words
+
+Both feeds keep the broadcast up when the camera disappears: the reader feeds a still of the last
+good frame into the same UDP port, so the RTMP session is never torn down and the channel stays
+live. **The card carries no text** — no "back in a few hours", no clock, no caption. Nothing on
+either feed is allowed to speak for the shop without the operator's explicit instruction; that rule
+and the incident behind it are in [Risks and notes](Risks-and-Notes). The feed returns to the
+camera by itself on the next probe that answers.
+
 ---
 
 ## The 9:16 Shorts feed

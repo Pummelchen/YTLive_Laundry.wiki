@@ -27,7 +27,7 @@ What each section means:
 | OAuth token | `"probe": "LIVE"` | `DEAD` means no rotation until `bin/yt_api.py auth` |
 | YouTube says | `"status": "LIVE"` | `OFFLINE` on a running streamer is the thing the watchdog exists to fix |
 | ingest health | `OK  {"status": "GOOD" ...}` — YouTube's own verdict on the ingest | a `WARN` with `ADVISORY` is a note, not a fault: the audio bitrate is deliberately 384 kbps against YouTube's recommended 128 (the page says so). A `FAIL` is YouTube reporting an `error`-severity ingest issue — the reason is quoted verbatim |
-| camera | `192.168.1.3:554 reachable` | the stream shows the filler still; see the camera section below |
+| camera | `192.168.1.3:554 reachable` | the stream shows the text-free still card; see the camera section below |
 | disk | `12 GB free` | below 200 MB the streamer starts warning too |
 | rotation history | `last 10 rotations: all succeeded` | read the last few lines |
 | recordings | `N recordings saved and reviewable, none lost` | a `MISSING` means a segment ran past 12 h and YouTube never archived it. From 2.11 a `short` (published under the 8h00m floor) or `gone` (published, then unavailable) recording is a separate `FAIL` with the id and duration — the cut-time verdict is optimistic, YouTube trims the head afterwards, and the second read 24 h later is what catches it |

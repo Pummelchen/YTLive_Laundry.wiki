@@ -39,3 +39,20 @@ clip *with audio*, `log/combined.flv`) and camera stills are in this repository'
 history, along with the shop's LAN and egress IPs. A history rewrite is the only removal and it is
 irreversible. It is not a task; it is recorded here so the decision stays deliberate. Background: §3 of
 the [archived 2026-09-16 audit](https://github.com/Pummelchen/YTLive_Laundry/blob/d603fdcf92dff17bfb7aa770562b04b84e37e71d/AUDIT/2026-09-16-full-audit.md).
+
+## Nothing is written on either feed (2026-11-13)
+
+Until this date both offline cards carried three lines of Indonesian copy — "LAUNDRY BUKA 24 JAM -
+TETAP BEROPERASI / Kamera CCTV akan kembali dalam beberapa jam" and a WIB timestamp — that an agent
+had written on 2026-10-27 and recorded as an operator request. **The operator had never authorised a
+word of it.** On 2026-11-13 at 07:14 WIB the camera left the LAN and both feeds went on publishing
+that promise next to a clock frozen at 07:14: a claim about a return nobody could schedule, on a
+channel where every other word is deliberate.
+
+The rule is now permanent and lives in the repository's `AGENTS.md`: **a card may show the shop, it
+may not speak for the shop.** The offline card is the last good camera frame (dimmed for 16:9, on
+the black Shorts canvas for the 9:16), with no text, no timestamp and no caption; any message,
+caption, overlay or title card on either feed needs an explicit instruction from the operator,
+recorded in `AGENTS.md` or `CHANGELOG.md` — never an inference from an earlier session's prose. The
+regression test (`tests/t17`) fails if either card draws text, and it is the one check in the suite
+that guards content rather than behaviour.
